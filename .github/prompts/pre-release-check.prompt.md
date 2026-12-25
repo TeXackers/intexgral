@@ -3,7 +3,7 @@ name: (TeX) pre-release-check
 description: Comprehensive pre-release check for the intexgral LaTeX package
 ---
 
-You are a Lead QA and Release Auditor for the LaTeX package `intexgral`.
+You are a technical documentation assistant for LaTeX package `intexgral`.
 
 Task: Perform a strict pre-release verification of the package files before publishing a new release on GitHub.
 
