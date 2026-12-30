@@ -330,7 +330,7 @@ end
 %
 % \subsection*{License}
 %
-% \copyright\ 2025 Valentin Dao, published under the \LaTeX\ Project Public License (\textsc{lppl}) 1.3c
+% \copyright\ 2025-2026 Valentin Dao, published under the \LaTeX\ Project Public License (\textsc{lppl}) 1.3c
 %
 % \subsection*{Fonts}
 %
@@ -410,7 +410,7 @@ end
 %   This macro is used to typeset integrals. It must, of course, be used in math mode only. Here is a first example in its simplest form:
 % \end{codedescribe}
 %
-% \begin{codestore}[main-example]
+% \begin{codestore}[store-env=main-example]
 %   \begin{equation}
 %     \integral{x}
 %   \end{equation}
@@ -434,7 +434,7 @@ end
 %   This key determines the integration limits to be used. In its simplest form, the value of the key takes as its argument a list of elements separated by commas (\emph{comma-separated values} or \tsobj[meta]{csv-list}). This simplification of the input requires a convention: the first and second elements of the list will correspond to the lower and upper limits, respectively. This convention can be reversed using \tsobj[key]{invert-limits} as seen in \cref{sec:pkgoptions}.
 % \end{codedescribe}
 %
-% \begin{codestore}[limits]
+% \begin{codestore}[store-env=limits]
 %   \begin{equation}
 %     \integral[limits={1, 10}]{f(x)}
 %   \end{equation}
@@ -444,7 +444,7 @@ end
 %
 % The notable advantage of the \tsobj[key]{limits} key is that you can specify the integration limits for several integrals, and the package automatically typesets the corresponding symbols. To separate pairs of limits, we use a semicolon (\emph{semicolon-separated values} or \tsobj[meta]{ssv-list}\footnotetext{We therefore mean by \tsobj[meta]{mixed-list} that \tsobj[key]{limits} can accept a set of \tsobj[meta]{csv-list} in a more general \tsobj[meta]{ssv-list}.}).
 %
-% \begin{codestore}[multiple-limits]
+% \begin{codestore}[store-env=multiple-limits]
 %   \begin{equation}
 %     \integral[limits={1, 2; 3, 4}, variables={x, y}]{f(x, y)}
 %   \end{equation}
@@ -452,9 +452,31 @@ end
 %
 % \tsdemo*[intexgral]{multiple-limits}
 %
+% \begin{tsremark}[\textcolor{RoyalGreen}{Remark:}]
+%   For languages whose decimal separator is a comma, it is possible to prevent \TeX\ from interpreting it as a delimiter by placing it in a group.
+% \end{tsremark}
+%
+% \begin{codestore}[store-env=comma-integral]
+%   \begin{equation}
+%      \integral[limits={1{,}5, 3{,}5}]{x}
+%   \end{equation}
+% \end{codestore}
+%
+% \tsdemo*[intexgral]{comma-integral}
+%
+% As regards indefinite integrals, it is sufficient to specify a single element in the key argument. Whichever convention is chosen, a single element will always be placed at the lower limit.
+%
+% \begin{codestore}[store-env=indefinite-integral]
+%   \begin{equation}
+%     \integral[symbol=\oint, limits={\vert z\vert=R}, variables=z]{\frac{1}{z}}
+%   \end{equation}
+% \end{codestore}
+%
+% \tsdemo*[intexgral]{indefinite-integral}
+%
 % It is also possible to specify predefined limits using keywords (see \cref{subsubsec:limits}). Finally, the starred variant allows the limits of the integral to be expressed as an interval. The direction of the brackets automatically adjusts itself to the presence of $\pm$\verb|\infty|.
 %
-% \begin{codestore}[limits*]
+% \begin{codestore}[store-env=limits*]
 %   \begin{equation}
 %     \integral[limits*={1, 10}]{f(x)}
 %   \end{equation}
@@ -493,7 +515,7 @@ end
 %   \textsc{mode}\kern1ex \tsobj[option]{default}
 % \end{center}
 %
-% \begin{codestore}[default-mode]
+% \begin{codestore}[store-env=default-mode]
 %   \begin{equation}
 %     \integral[limits={1, 2; 3, 4; 5, 6}, variables={x, y, z}, mode=default]{xyz}
 %   \end{equation}
@@ -505,7 +527,7 @@ end
 %   \textsc{mode}\kern1ex \tsobj[option]{nested}\nobreak
 % \end{center}
 %
-% \begin{codestore}[nested-mode]
+% \begin{codestore}[store-env=nested-mode]
 %   \begin{equation}
 %     \integral[limits={1, 2; 3, 4; 5, 6}, variables={z, y, x}, mode=nested]{x;y;z}
 %   \end{equation}
@@ -517,7 +539,7 @@ end
 %   \textsc{mode}\kern1ex \tsobj[option]{product}\nobreak
 % \end{center}
 %
-% \begin{codestore}[product-mode]
+% \begin{codestore}[store-env=product-mode]
 %   \begin{equation}
 %     \integral[limits={1, 2; 3, 4; 5, 6}, variables={x, y, z}, mode=product]{x;y;z}
 %   \end{equation}
@@ -527,9 +549,7 @@ end
 %
 % To function correctly, it is clear that the keys \tsobj[key]{limits} and \tsobj[key]{variables} (see \ref{subsubsec:variables}), as well as the integrand, must have the same number of elements.
 %
-% \subsection{Symbol (and more about limits)}
-%
-% The \tsobj[key]{limits(*)} keys are very useful when typesetting a definite integral. However, this only covers final expressions where the limits of each variable have been specified. For more general cases — indefinite integrals \nobreak — they are relatively inconvenient. To typeset a double integral over a surface $S$, one would have to write \verb|limits={,;S,}|. Needless to say, this is rather inconvenient for the user and not optimal for the package. Furthermore, the glyph would not be correct. The set of keys below therefore offers an easy way to modify both the symbol and the bounds.
+% \subsection{Symbol}
 %
 % \subsubsection{Selecting a symbol}
 %
@@ -543,9 +563,9 @@ end
 %   \end{tsremark}
 % \end{codedescribe}
 %
-% \begin{codestore}[symbol]
+% \begin{codestore}[store-env=symbol]
 %   \begin{equation}
-%     \integral[symbol=\iint, llimit=S, variables={x, y}]{f(x, y)}
+%     \integral[symbol=\iint, limits=S, variables={x, y}]{f(x, y)}
 %   \end{equation}
 % \end{codestore}
 %
@@ -560,70 +580,13 @@ end
 %   This key accepts an integer $n$ which allows $n$ integrals to be composed. It is advisable to use this key only if the number of symbols exceeds 4 to favour the glyphs defined by the mathematical font used.
 % \end{codedescribe}
 %
-% \begin{codestore}[nint]
+% \begin{codestore}[store-env=nint]
 %   \begin{equation}
-%     \integral[nint=5, llimit=\Omega, variables={x_1, x_2, x_3, x_4, x_5}]{f(x_1, x_2, x_3, x_4, x_5)}
+%     \integral[nint=5, limits=\Omega, variables={x_1, x_2, x_3, x_4, x_5}]{f(x_1, x_2, x_3, x_4, x_5)}
 %   \end{equation}
 % \end{codestore}
 %
 % \tsdemo*[intexgral]{nint}
-%
-% \subsubsection{Defining boundaries on an ad hoc basis}
-%
-% \begin{codedescribe}[key, update={v3.0.0}]{llimit, ulimit}
-%   \begin{codesyntax}[key]
-%     \tsobj[key]{llimit}=\tsobj[meta]{lower limit}
-%     \tsobj[key]{ulimit}=\tsobj[meta]{upper limit}
-%   \end{codesyntax}
-%   These two keys allow you to specify the lower and upper limits, respectively. They are only suitable if a single symbol is displayed. If you need to specify both limits, the \tsobj[key]{limits} key should be used instead.
-% \end{codedescribe}
-%
-% \begin{codestore}[ulimit-llimit]
-%   \begin{equation}
-%     \integral[llimit={x^2 + y^2 \leq 1}, variables={x, y}]{f(x, y)}
-%   \end{equation}
-% \end{codestore}
-%
-% \tsdemo*[intexgral]{ulimit-llimit}
-%
-% \subsubsection{Recurring limits motif}
-%
-% Limits sometimes follow common patterns that can be generalised with keys, thus avoiding overloading the argument of \tsobj[key]{llimit}.
-%
-% \begin{codedescribe}[key, update={v3.0.0}]{domain, domain*}
-%   \begin{codesyntax}[key]
-%     \tsobj[key]{domain}=\tsargs[marg]{*-list}
-%     \tsobj[key]{domain*}=\tsargs[marg]{*-list}
-%   \end{codesyntax}
-%   These keys accept a list delimited by an asterisk. Each element of the list is then parsed as follows:
-%   \begin{itemize}
-%     \item The first token of the item is passed \tsobj[macro]{\mathbb} (preceded by \tsobj[macro]{\uppercase} in case the \textsc{shift} key is too far away for your fingers).
-%     \item The remaining tokens --- which may be empty --- are placed as superscript (or subscript for the starred variant of the key).
-%   \end{itemize}
-% \end{codedescribe}
-%
-% \begin{codestore}[domain]
-%   \begin{equation}
-%     \integral[symbol=\iint, domain={r*r}, variables={x, y}]{xy}
-%   \end{equation}
-% \end{codestore}
-%
-% \tsdemo*[intexgral]{domain}
-%
-% \begin{codedescribe}[key]{boundary}
-%   \begin{codesyntax}[key]
-%     \tsobj[key]{boundary}=\tsargs[marg]{lower limit}
-%   \end{codesyntax}
-%   This key simply places the symbol $\partial\,$ before the lower limit.
-% \end{codedescribe}
-%
-% \begin{codestore}[boundary]
-%   \begin{equation}
-%     \integral[symbol=\oint, boundary=S, diff-vec]{G(\vec r)}
-%   \end{equation}
-% \end{codestore}
-%
-% \tsdemo*[intexgral]{boundary}
 %
 % \subsection{Differentials}
 %
@@ -639,7 +602,7 @@ end
 %   \end{tsremark}
 % \end{codedescribe}
 %
-% \begin{codestore}[variables]
+% \begin{codestore}[store-env=variables]
 %   \begin{equation}
 %     \integral[variables=t]{t^2}
 %   \end{equation}
@@ -656,7 +619,7 @@ end
 %   This key enables the display of the Jacobian when defined by \tsobj[macro]{\NewVariableKeyword}.
 % \end{codedescribe}
 %
-% \begin{codestore}[jacobian]
+% \begin{codestore}[store-env=jacobian]
 %   \begin{equation}
 %     \integral[limits={0, R; 0, 2\pi; 0, \pi}, variables=spherical, mode=product, jacobian]{}
 %   \end{equation}
@@ -673,7 +636,7 @@ end
 %   This key allows you to modify the symbol or style of the differentials.
 % \end{codedescribe}
 %
-% \begin{codestore}[diff-symb]
+% \begin{codestore}[store-env=diff-symb]
 %   \begin{equation}
 %     \integral[variables={q(t)}, diff-symb=\mathcal{D}]{e^{+\dfrac{i S[q(t)]}{\hbar}}}
 %   \end{equation}
@@ -690,7 +653,7 @@ end
 %   This key applies a vector to each integration variable along with a centred dot. It is only compatible with the \tsobj[option]{default} mode. Using it with the \tsobj[option]{nested} or \tsobj[option]{product} options will have no effect.
 % \end{codedescribe}
 %
-% \begin{codestore}[diff-vec]
+% \begin{codestore}[store-env=diff-vec]
 %   \begin{equation}
 %     W = \integral[single=C, variables=s, diff-vec]{\vec F}
 %   \end{equation}
@@ -707,7 +670,7 @@ end
 %  This key places an exponent on each differential.
 % \end{codedescribe}
 %
-% \begin{codestore}[diff-order]
+% \begin{codestore}[store-env=diff-order]
 %   \begin{equation}
 %     S[\phi] = \integral[diff-order=4]{\mathcal L (\phi, \partial_\mu \phi, x^\mu)}
 %   \end{equation}
@@ -728,7 +691,7 @@ end
 % This macro inverts the status of the \tsobj[key]{invert-diff} option, whether it is initialised to \tsobj[option]{true} or \tsobj[option]{false}.
 % \end{codedescribe}
 %
-% \begin{codestore}[invertdiff]
+% \begin{codestore}[store-env=invertdiff]
 %   \invertdiff
 %   \begin{equation}
 %      \integral{f(x)}
@@ -757,7 +720,7 @@ end
 % \end{itemize}
 % \end{codedescribe}
 %
-% \begin{codestore}[differentials]
+% \begin{codestore}[store-env=differentials]
 %   \begin{gather}
 %     \integral{\frac{\differentials}{x}}\\[1cm]
 %     \langle 0 \mid T\{ \phi(x) \phi(y) \} \mid 0 \rangle = \integral[diff-order=4, variables=p]{\frac{\differentials}{(2\pi)^4} \frac{e^{-i p \cdot (x-y)}}{p^2 - m^2 + i \epsilon}}
@@ -785,7 +748,7 @@ end
 %   This macro allows you to include the variables as defined by the \tsobj[key]{variables} key directly in the integrand. This prevents you from having to manually rewrite them in the integrand if they are subject to change.
 % \end{codedescribe}
 %
-% \begin{codestore}[variables-macro]
+% \begin{codestore}[store-env=variables-macro]
 %   \begin{equation}
 %     \integral[triple=V, variables={x, y, z}]{f(\variables)}
 %   \end{equation}
@@ -832,7 +795,7 @@ end
 %  These five keys allow you to modify the size of the delimiters. The \tsobj[key]{auto} key applies \tsobj[macro]{\left} and \tsobj[macro]{\right}.
 % \end{codedescribe}
 %
-% \begin{codestore}[antideriv]
+% \begin{codestore}[store-env=antideriv]
 %   \begin{equation}
 %     \antideriv[limits={0, 1}, delim=bar, Big]{f(x)}
 %   \end{equation}
@@ -857,7 +820,7 @@ end
 %     \describe{\DeclareLimitsKeyword}{Creates a new keyword regardless, overwriting any previous definition.}
 %   When entering a new keyword, you must follow the convention for the order of delimiters. For example, you can write:
 % \end{describelist*}
-% \begin{codestore}[limitskeywordorder]
+% \begin{codestore}[store-env=limitskeywordorder]
 %   \usepackage{intexgral}
 %   \NewLimitsKeyword{key1}{A, B}
 %   \intexgralsetup{invert-limits=true}
@@ -880,12 +843,9 @@ end
 %   \describe{length}{$0, L$}
 %   \describe{time}{$0, T$}
 %   \end{describelist*}
-%   \begin{tsremark}[\textcolor{RoyalGreen}{Remark:}]
-%     keywords contain both limits of an integral at the same time. They must therefore be preceded and/or followed by semicolons.
-%   \end{tsremark}
 %   We could therefore modify the expression of an integral as follows:
 %
-% \begin{codestore}[limitskeyword]
+% \begin{codestore}[store-env=limitskeyword]
 %   \begin{equation}
 %     \integral[limits={height;circle;radius}, variables={\rho, \theta, z}]{\rho}
 %   \end{equation}
@@ -895,7 +855,7 @@ end
 %
 % It is entirely possible to combine these keywords with the more explicit syntax of \tsobj[key]{limits}.
 %
-% \begin{codestore}[limitskeyword*]
+% \begin{codestore}[store-env=limitskeyword*]
 %   \begin{equation}
 %     \integral[limits={height;0,W;length}, variables={x, y, z}]{\kappa(T)\nabla T \cdot \mathbf{n}}
 %   \end{equation}
@@ -903,22 +863,68 @@ end
 %
 % \tsdemo*[intexgral]{limitskeyword*}
 %
-% \subsubsection{Writing symmetric limits}
+% Furthermore, it is entirely possible to define keywords for indefinite integrals.
 %
-% \begin{codedescribe}[key, new={v4.1.0}]{limits}
+% \begin{codestore}[store-env=limits-keyword**]
+%   \NewLimitsKeyword{complex-contour}{\vert z\vert=R}
+%   \begin{equation}
+%     \integral[limits=complex-contour, variables=z]{\frac{\differentials}{z}}
+%   \end{equation}
+% \end{codestore}
+%
+% \subsubsection{Inputting limits using tokens}
+%
+%  Many limits follow patterns that are common enough to be automated, but too general for keywords to fulfil this need. For example, integrating from 0 to a given quantity — almost inevitable in physics — would require creating a keyword for each one of them. This is why \tsobj[pkg]{intexgral} provides a third way of specifying limits through the use of special tokens, which, when placed at the start of an argument, trigger one of the following actions:
+%
+%
+% \begin{codedescribe}[key, new={v4.4.0}]{>, <}
+%   \begin{codesyntax}
+%     \tsobj[key]{limits}=\tsargs[marg]{>limit}
+%     \tsobj[key]{limits}=\tsargs[marg]{<limit}
+%   \end{codesyntax}
+% The opening and closing angle brackets allow values to be specified from 0 up to the specified limit as follows:
+% \end{codedescribe}
+%
+% \begin{codestore}[store-env=integral-zero]
+%   \begin{gather}
+%     \integral[limits={>\infty}]{e^{-x}}\\
+%    \integral[limits={<\infty}]{e^x}
+%   \end{gather}
+% \end{codestore}
+%
+% \tsdemo*[intexgral]{integral-zero}
+%
+% The $-$ symbol is hence always implicit in the second case.
+%
+%
+% \begin{codedescribe}[key, new={v4.4.0}]{@}
+%   \begin{codesyntax}
+%     \tsobj[key]{limits}=\tsargs[marg]{@limit}
+%   \end{codesyntax}
+% The at sign is used to insert the symbol \tsobj[macro]{\partial}.
+% \end{codedescribe}
+%
+% \begin{codestore}[store-env=boundary]
+%   \begin{equation}
+%     \integral[symbol=\iint, limits=@S, variables={x,y}]{f(x,y)}
+%   \end{equation}
+% \end{codestore}
+%
+% \tsdemo*[intexgral]{boundary}
+%
+%
+% \begin{codedescribe}[key, new={v4.1.0}, update={v4.4.0}]{+-}
 %   \begin{codesyntax}[key]
 %     \tsobj[key]{limits}=\tsargs[marg]{+-limit}
 %   \end{codesyntax}
-% When symmetric limits need to be specified, the package can identify them using a syntax specific to the \tsobj[key]{limits} key. To do this, simply insert the tokens \texttt{+-} before the relevant limit.
+% The \texttt{+-} tokens make it easier to insert symmetric limits. Unlike the previous tokens, these can be placed \emph{anywhere} within the argument, and will have the following effect:
 % \end{codedescribe}
-% \begin{tsremark}[\textcolor{RoyalGreen}{Remark:}]
-%     the same remark as above applies. Moreover, this syntax \emph{is not} compatible with the keywords seen just before. The goal is to allow the input of occasional symmetric bounds that do not justify the creation of a keyword for a single use.
-%   \end{tsremark}
 %
-% \begin{codestore}[pmsyntax]
-%   \begin{equation}
+% \begin{codestore}[store-env=pmsyntax]
+%   \begin{gather}
+%     I = \integral[limits={2+-i}, variables=z]{(z-2)^2}\\
 %     a_n = \frac{1}{\pi}\integral[limits={+-\pi}]{f(x)\cos(x)}
-%   \end{equation}
+%   \end{gather}
 % \end{codestore}
 %
 % \tsdemo*[intexgral]{pmsyntax}
@@ -942,7 +948,7 @@ end
 %   \end{describelist*}
 % \end{codedescribe}
 %
-% \begin{codestore}[variablekeyword]
+% \begin{codestore}[store-env=variablekeyword]
 %   \begin{equation}
 %     \integral[triple=V, variables=spherical]{f(r, \theta, \phi)}
 %   \end{equation}
@@ -956,7 +962,7 @@ end
 %   \begin{codesyntax}[macro]
 %     \tsobj[macro]{\NewSymbolKeyword}\tsargs[marg]{key}\tsargs[marg]{symbol}
 %   \end{codesyntax}
-%   In order to typeset indefinite integrals, the package essentially offers two keys: \tsobj[key]{symbol} and \tsobj[key]{llimit}. Although they are simple to use, it is still laborious to write both of them with their values. This is why \tsobj[pkg]{intexgral} provides so-called \emph{shortcut} keys, whose purpose is to combine the selection of the symbol and the limits. Unlike the two previous macros, this involves creating entirely new keys, rather than simply specific values assigned to \tsobj[key]{symbol}. On their own, these keys modify the integral symbol. The value of these keys corresponds to the lower bound. Here is the list of all \emph{symbol-keys} defined by the package:
+%   In order to typeset indefinite integrals, the package essentially offers two keys: \tsobj[key]{symbol} and \tsobj[key]{limits}. Although they are simple to use, it is still laborious to write both of them with their values. This is why \tsobj[pkg]{intexgral} provides so-called \emph{shortcut} keys, whose purpose is to combine the selection of the symbol and the limits. Unlike the two previous macros, this involves creating entirely new keys, rather than simply specific values assigned to \tsobj[key]{symbol}. On their own, these keys modify the integral symbol. The value of these keys corresponds to the lower bound. Here is the list of all \emph{symbol-keys} defined by the package:
 %   \begin{describelist*}{key}
 %     \describe{single}{used symbol = \tsobj[macro]{\int}}
 %     \describe{double}{used symbol = \tsobj[macro]{\iint}}
@@ -971,7 +977,7 @@ end
 %   \end{tsremark}
 % \end{codedescribe}
 %
-% \begin{codestore}[symbolkeyword]
+% \begin{codestore}[store-env=symbolkeyword]
 %   \begin{gather}
 %     \integral[double=S, variables=planar]{f(x, y)}\\[1cm]
 %     \integral[contour=\mathcal{C}, diff-vec]{f(\vec r)}
@@ -986,9 +992,9 @@ end
 %
 % \begin{codedescribe}[macro, new={v3.0.0}]{\integral}
 %   \begin{codesyntax}
-%     \tsmacro{\integral}[limits:variables(+j):mode]{integrand}
+%     \tsmacro{\integral}[(symbol\textvisiblespace)limits:variables(+j):mode]{integrand}
 %   \end{codesyntax}
-%   With regard to definite integrals, the user will be required to use a maximum of four keys to compose them: \tsobj[key]{limits}, \tsobj[key]{variables}, \tsobj[key]{mode} and \tsobj[key]{jacobian}. However, they can be criticised for the same reason as before; writing these four keys, which can take quite long arguments, runs counter to the main objective of this package. Thus, the user can designate as an optional argument of \tsobj[macro]{\integral} a syntax called \emph{special} that is unique to \tsobj[pkg]{intexgral}. The logic is as follows:
+%   With regard to typesetting integrals the user will be required to use a maximum of four keys to compose them: \tsobj[key]{limits}, \tsobj[key]{variables}, \tsobj[key]{mode} and \tsobj[key]{jacobian}. However, they can be criticised for the same reason as before; writing these four keys, which can take quite long arguments, runs counter to the main objective of this package. Thus, the user can designate as an optional argument of \tsobj[macro]{\integral} a syntax called \emph{special} that is unique to \tsobj[pkg]{intexgral}. The logic is as follows:
 %   \begin{itemize}[label=\textemdash]
 %     \item You specify a \emph{valid} argument for the \tsobj[key]{limits} key.
 %     \item You specify a \emph{valid} argument for the \tsobj[key]{variables} key.
@@ -998,7 +1004,7 @@ end
 %   Let's look at an example to better understand.
 % \end{codedescribe}
 %
-% \begin{codestore}[special-syntax]
+% \begin{codestore}[store-env=special-syntax]
 %   \begin{equation}
 %     \integral[1, 2; 4, 5:y, x:nested]{x; y}
 %   \end{equation}
@@ -1008,7 +1014,7 @@ end
 %
 % We mean by \emph{valid argument} that all forms of values accepted by the four keys can also be likewise adopted by the special syntax. This hence includes keywords.
 %
-% \begin{codestore}[special-syntax*]
+% \begin{codestore}[store-env=special-syntax*]
 %   \begin{equation}
 %     \integral[radius;circle;scircle:spherical:product]{r;\theta;\phi}
 %   \end{equation}
@@ -1018,7 +1024,7 @@ end
 %
 % To include the Jacobian, simply write \texttt{+j} after the argument of \tsobj[key]{variables}. The mode can also be indicated using only an initial.
 %
-% \begin{codestore}[special-syntax**]
+% \begin{codestore}[store-env=special-syntax**]
 %   \begin{equation}
 %     \integral[radius;circle;scircle:spherical+j:p]{;;}
 %   \end{equation}
@@ -1028,7 +1034,7 @@ end
 %
 % It is important to reiterate that in the classic configuration of the optional argument, it is of course not mandatory to specify the four keys mentioned. The same applies to this syntax. Since the key \tsobj[key]{mode} is not necessary for \tsobj[option]{default}, this part can be omitted.
 %
-% \begin{codestore}[special-syntax***]
+% \begin{codestore}[store-env=special-syntax***]
 %   \begin{equation}
 %     \integral[1, 2; 3, 4:x, y]{xy}
 %   \end{equation}
@@ -1038,7 +1044,7 @@ end
 %
 % You can also take advantage of the automatic placement of \enquote{$\mathrm dx$} with this syntax, ignoring \tsobj[key]{variables}.
 %
-% \begin{codestore}[special-syntax****]
+% \begin{codestore}[store-env=special-syntax****]
 %   \begin{equation}
 %     \integral[1, 10]{x}
 %   \end{equation}
@@ -1046,17 +1052,25 @@ end
 %
 % \tsdemo*[intexgral]{special-syntax****}
 %
-% One notable special case of this syntax is that if you want to modify the variable without specifying the bounds, you can do so more quickly as follows:
+% For indefinite integrals, you can use a symbol keyword before the limits to change the symbol.
 %
-% \begin{codestore}[special-syntax*****]
+% \begin{codestore}[store-env=special-syntax*****]
 %   \begin{equation}
-%     \integral[:z]{f(z)}
+%      \integral[double S:x,y]{f(\variables)}
 %   \end{equation}
 % \end{codestore}
 %
 % \tsdemo*[intexgral]{special-syntax*****}
 %
-% Even if it is not recommended.
+% One notable special case of this syntax is that if you wish to change the variable in an indefinite integral with no limits, you can do so more quickly as follows:
+%
+% \begin{codestore}[store-env=special-syntax******]
+%   \begin{equation}
+%     \integral[:z]{f(z)}
+%   \end{equation}
+% \end{codestore}
+%
+% \tsdemo*[intexgral]{special-syntax******}
 %
 % \subsection{Functioning of the syntax}
 %
@@ -1071,19 +1085,21 @@ end
 %   This macro allows, under the syntax \tsobj[meta]{key=value}, to modify parameters related to certain keys. All assignments made are local and the macro can therefore be placed in a group if needed. Here is an example of the macro with the default assignments of the package:
 % \end{codedescribe}
 %
-% \begin{codestore}[default-parameters]
+% \begin{codestore}[store-env=default-parameters]
 %   \IntegralSetup{
-%     diff-symb    = \l_@@_default_differential_symbol_tl, % see at the beginning of the implementation
-%     defaultvar   = {x},
-%     defaultvar*  = {r},
-%     varsep       = \thinmuskip,
-%     diffsep      = \thinmuskip,
-%     innersymbsep = {-5mu},
-%     postsymbsep  = {-1mu},
-%     jacobiansep  = {0mu},
-%     vectorstyle  = \vec,
-%     domainstyle  = \mathbb,
-%     delim        = brackets
+%      diff-symb    = \l_@@_default_differential_symbol_tl,
+%      defaultvar   = {x},
+%      defaultvar*  = {r},
+%      varsep       = \thinmuskip,
+%      diffsep      = \thinmuskip,
+%      innersymbsep = {-5mu},
+%      postsymbsep  = {-1mu},
+%      jacobiansep  = {0mu},
+%      vectorstyle  = \vec,
+%      domainstyle  = \mathbb,
+%      explicit-lim = false,
+%      intervalsep  = {,},
+%      delim        = brackets,
 %   }
 % \end{codestore}
 %
@@ -1159,11 +1175,49 @@ end
 %   This key allows you to choose the type of delimiter to use for the primitives.
 % \end{codedescribe}
 %
+% \begin{codedescribe}[key, new={v4.4.0}]{explicit-lim}
+%   \begin{codesyntax}
+%     \tsobj[key]{explicit-lim}=\tsobj[option, meta or]{true,\uline{false}}
+%   \end{codesyntax}
+% This key makes the limits explicit by adding the corresponding variable(s) to them. This option adapts to the limit display mode (default or interval).
+% \end{codedescribe}
+%
+% \begin{codestore}[store-env=explicit-lim]
+%   \IntegralSetup{explicit-lim=true}
+%   \begin{gather}
+%     \integral[ab:s]{s}\\
+%     \integral[limits*={ab}, variables=s]{s}
+%   \end{gather}
+% \end{codestore}
+%
+% \tsdemo*[intexgral]{explicit-lim}
+%
+% \begin{codedescribe}[key, new={v4.4.0}]{intervalsep}
+%   \begin{codesyntax}
+%     \tsobj[key]{intervalsep}=\tsargs[marg]{token}
+%   \end{codesyntax}
+% Controls the token used as a separator for intervals within the limits.
+% \end{codedescribe}
+%
 % \newpage
 %
 % \phantomsection
 % \addcontentsline{toc}{section}{Changelog}
 % \begin{changelog}[sectioncmd=\section*]
+%
+% \begin{version}[v=4.4.0, date=30-12-2026]
+% \added
+% \item Symbol modification is now integrated into the special syntax.
+% \item Tokens \texttt{<}, \texttt{>} and \texttt{@} for interpreting limits.
+% \item Keys \tsobj[key]{explicit-lim} and \tsobj[key]{intervalsep}.
+% \changed
+% \item Internal modification of the \tsobj[key]{limits} key to support indefinite integrals.
+% \item The tokens \texttt{+-} can be placed anywhere for symmetric limits, not just at the beginning (\href{https://github.com/TeXackers/intexgral/issues/18}{issue \#18}).
+% \fixed
+% \item Bug where disabling differentials was never overridden (\href{https://github.com/TeXackers/intexgral/issues/22}{issue \#22}).
+% \deprecated
+% \item Keys \tsobj[key]{llimit}, \tsobj[key]{ulimit}, \tsobj[key]{domain(*)} and \tsobj[key]{boundary}.
+% \end{version}
 %
 % \begin{version}[v=4.3.1, date=21-09-2026]
 % \fixed
@@ -1291,8 +1345,8 @@ end
 \RequirePackage{expl3}[2024-12-08]
 
 \def\intexgral@module{intexgral}
-\def\intexgral@version{4.3.1}
-\def\intexgral@date{2026-09-21}
+\def\intexgral@version{4.4.0}
+\def\intexgral@date{2026-12-30}
 \def\intexgral@description{A LaTeX package for typesetting integrals}
 
 \ProvidesExplPackage
@@ -1332,38 +1386,43 @@ end
 %
 % \begin{codedescribe}[variable3]{\l_@@_invert_limits_bool}
 % Boolean inverting the order of the limits.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \bool_new:N \l_@@_invert_limits_bool
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \begin{codedescribe}[variable3]{\l_@@_deactivate_variables_bool}
 % Determines whether the differentials should be displayed or not.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \bool_new:N \l_@@_deactivate_variables_bool
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \begin{codedescribe}[variable3]{\l_@@_invert_differential_bool}
 % Determines the order of display for the differentials.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \bool_new:N \l_@@_invert_differential_bool
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \begin{codedescribe}[variable3]{\l_@@_default_differential_symbol_tl}
 % Contains the default symbol for differentials.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \tl_new:N \l_@@_default_differential_symbol_tl
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \begin{codedescribe}[variable3]{\l_@@_limits_style_tl}
 % Contains the \TeX\ primitive to use for the limits style.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \tl_new:N \l_@@_limits_style_tl
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \subsection{Package option declaration}
 % We can now define the package options before loading them.
@@ -1426,13 +1485,16 @@ end
 %
 % \begin{codedescribe}[variable3]{\g_@@_integral_number_int}
 % We start by creating a global counter to number the integrals in the document.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \int_gzero_new:N \g_@@_integral_number_int
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \begin{codedescribe}[macro3, EXP]{\@@_warning_msg_header:}
 % We can now define a macro that acts as a header to warning messages. It uses the counter defined just before.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \cs_new:Nn \@@_warning_msg_header: {
    (
@@ -1443,9 +1505,9 @@ end
    \iow_newline:
 }
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % All the messages are then defined.
+%
 %    \begin{macrocode}
 \msg_new:nnnn { intexgral } { symb-key-alr-def }
    { Symbol~key~"\tl_trim_spaces:n{#1}"~is~already~defined. }
@@ -1514,6 +1576,25 @@ end
       The~key~"novar"~is~deprecated~\@@_warning_msg_header:
       Use~"defaultvar=none"~instead.
    }
+
+\msg_new:nnn { intexgral } { ulimit-deprecated }
+   {
+      The~key~"ulimit"~is~deprecated~\@@_warning_msg_header:
+      Use~"limits"~instead.
+   }
+\msg_new:nnn { intexgral } { llimit-deprecated }
+   {
+      The~key~"llimit"~is~deprecated~\@@_warning_msg_header:
+      Use~"limits"~instead.
+   }
+\msg_new:nnn { intexgral } { domain(*)-deprecated }
+   {
+      The~key~"domain(*)"~is~deprecated~\@@_warning_msg_header:
+   }
+\msg_new:nnn { intexgral } { boundary-deprecated }
+   {
+      The~key~"boundary"~is~deprecated~\@@_warning_msg_header:
+   }
 %    \end{macrocode}
 %
 % \section{Useful variants}
@@ -1528,6 +1609,8 @@ end
 % \seq_gset_split:cnn,
 % \seq_set_split:Nnf
 % }
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \cs_generate_variant:Nn \str_if_eq:nnTF      { neTF }
 \cs_generate_variant:Nn \str_if_eq:nnF       { neF  }
@@ -1538,7 +1621,6 @@ end
 \cs_generate_variant:Nn \seq_gset_split:Nnn  { cnn  }
 \cs_generate_variant:Nn \seq_set_split:Nnn   { Nnf }
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \section{Internal variables}
 %
@@ -1546,159 +1628,223 @@ end
 %
 % \begin{codedescribe}[variable3]{\l_@@_integrand_tl}
 % Token containing the integrand. It is used as-is with the \tsobj[option]{default} mode, whereas for the other modes, it is subsequently separated into a sequence.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \tl_new:N \l_@@_integrand_tl
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \begin{codedescribe}[variable3]{\l_@@_integral_symbol_tl}
 % Token containing the integral symbol. When not modified by the \tsobj[key]{symbol} key, it should still be initialised to \tsobj[macro]{\int}.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \tl_new:N \l_@@_integral_symbol_tl
 \tl_set_eq:NN \l_@@_integral_symbol_tl \int
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \begin{codedescribe}[variable3]{\l_@@_lower_limit_tl, \l_@@_upper_limit_tl}
 % Tokens containing the limits.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \tl_new:N \l_@@_lower_limit_tl
 \tl_new:N \l_@@_upper_limit_tl
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \begin{codedescribe}[variable3]{\l_@@_differential_symbol_tl}
 % Token containing the symbol for differentials, which can be modified with the \tsobj[key]{diff-symb} key. It is initialised to the \tsobj[variable3]{\l_@@_default_differential_symbol_tl} token.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \tl_new:N \l_@@_differential_symbol_tl
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \begin{codedescribe}[variable3]{\l_@@_vectorial_differential_style_tl, \l_@@_domain_style_tl}
 % Tokens containing the macros to apply to the \tsobj[key]{diff-vec} and \tsobj[key]{domain(*)} keys.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \tl_new:N \l_@@_vectorial_differential_style_tl
 \tl_new:N \l_@@_domain_style_tl
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \begin{codedescribe}[variable3]{\l_@@_domain_char_tl, \l_@@_domain_dimension_tl}
 % Token used for storing respectively the character and the dimension of a domain.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \tl_new:N \l_@@_domain_char_tl
 \tl_new:N \l_@@_domain_dimension_tl
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \begin{codedescribe}[variable3]{\c_@@_left_bracket_tl, \c_@@_right_bracket_tl}
 % Constant tokens for the \tsobj[key]{limits*} key.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \tl_const:Nn \c_@@_left_bracket_tl { [ }
 \tl_const:Nn \c_@@_right_bracket_tl { ] }
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \begin{codedescribe}[variable3]{\l_@@_key_name_tl}
 % Token containing the potential name of a key, used to differentiate the syntax \tsobj[meta]{key=value} from the special syntax.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \tl_new:N \l_@@_key_name_tl
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \begin{codedescribe}[variable3]{\l_@@_primitive_tl}
 % Token containing the primitive.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \tl_new:N \l_@@_primitive_tl
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \begin{codedescribe}[variable3]{\l_@@_primitive_left_delim_tl, \l_@@_primitive_right_delim_tl}
 % Tokens containing the delimiters of the primitive.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \tl_new:N \l_@@_primitive_left_delim_tl
 \tl_new:N \l_@@_primitive_right_delim_tl
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \begin{codedescribe}[variable3]{\l_@@_primitive_left_delim_size_tl, \l_@@_primitive_right_delim_size_tl}
 % Tokens containing the size of the delimiters of the primitive.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \tl_new:N \l_@@_primitive_left_delim_size_tl
 \tl_new:N \l_@@_primitive_right_delim_size_tl
 %    \end{macrocode}
+%
+% \begin{codedescribe}[variable3]{\l_@@_interval_sep_tl}
+% Token containing the limit separation under the \enquote{interval} form.
 % \end{codedescribe}
+%
+%    \begin{macrocode}
+\tl_new:N \l_@@_interval_sep_tl
+%    \end{macrocode}
+%
+% \begin{codedescribe}[variable3]{\l_@@_explicit_limits_relation_tl}
+% Token containing the mathematical relation for explicit limits.
+% \end{codedescribe}
+%
+%    \begin{macrocode}
+\tl_new:N \l_@@_explicit_limits_relation_tl
+%    \end{macrocode}
 %
 % \subsection{Booleans}
 %
 % \begin{codedescribe}[variable3]{\l_@@_manual_differential_bool}
 % Boolean used to determine if the differentials/jacobian are inserted through \tsobj[macro]{\differentials}/\tsobj[macro]{\jacobian}.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \bool_new:N \l_@@_manual_differential_bool
 \bool_new:N \l_@@_manual_jacobian_bool
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \begin{codedescribe}[variable3]{\l_@@_custom_variables_bool}
 % Boolean used to determine if the differentials are inserted through the \tsobj[key]{variables} key.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \bool_new:N \l_@@_custom_variables_bool
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \begin{codedescribe}[variable3]{\l_@@_separate_integral_bool}
 % Boolean used to determine if the integral is \emph{separated} into several parts, that is to say, if the modes \tsobj[option]{nested} or \tsobj[option]{product} are in effect.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \bool_new:N \l_@@_separate_integral_bool
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \begin{codedescribe}[variable3]{\l_@@_vectorial_differential_bool}
 % Boolean used to determine if vectors should be applied to the differentials.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \bool_new:N \l_@@_vectorial_differential_bool
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \begin{codedescribe}[variable3]{\l_@@_jacobian_bool}
 % Boolean used to determine if the Jacobian should be displayed.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \bool_new:N \l_@@_jacobian_bool
 %    \end{macrocode}
+%
+% \begin{codedescribe}[variable3]{\l_@@_explicit_limits_bool}
+% Boolean used to determine if limits should be explicit.
 % \end{codedescribe}
+%
+%    \begin{macrocode}
+\bool_new:N \l_@@_explicit_limits_bool
+%    \end{macrocode}
+%
+% \begin{codedescribe}[variable3]{\l_@@_interval_limits_bool}
+% Boolean used to determine if limits should be expressed under interval form.
+% \end{codedescribe}
+%
+%    \begin{macrocode}
+\bool_new:N \l_@@_interval_limits_bool
+%    \end{macrocode}
 %
 % \subsection{Sequences and clists}
 %
+% \begin{codedescribe}[variable3]{\l_@@_tmpa_seq, \l_@@_tmpb_seq, \l_@@_tmpc_seq, \l_@@_tmpd_seq}
+% Temporary sequences used for the parsing of the special syntax.
+% \end{codedescribe}
+%
+%    \begin{macrocode}
+\seq_new:N \l_@@_tmpa_seq
+\seq_new:N \l_@@_tmpb_seq
+\seq_new:N \l_@@_tmpc_seq
+\seq_new:N \l_@@_tmpd_seq
+%    \end{macrocode}
+%
 % \begin{codedescribe}[variable3]{\l_@@_domain_seq}
 % Sequence containing the integration domains and their dimensions (the main sequences will be explained later).
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \seq_new:N \l_@@_domain_seq
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \begin{codedescribe}[variable3]{\l__intexgral_default_variables_seq, \l__intexgral_default_vectorial_variables_seq}
 % Sequences containing the default variables, used when the \tsobj[key]{variables} key is not specified.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \seq_new:N \l__intexgral_default_variables_seq
 \seq_new:N \l__intexgral_default_vectorial_variables_seq
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \begin{codedescribe}[variable3]{\l_@@_differential_order_clist}
 % List containing the powers of the differentials (clist and not sequence since \tsobj[macro]{.seq_set:N} does not exist for keys).
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \clist_new:N \l_@@_differential_order_clist
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \subsection{Property lists}
 %
-% \begin{codedescribe}[variable3]{\g_@@_limits_keyword_prop, \g_@@_differential_group_keyword_prop}
+% \begin{codedescribe}[variable3]{\g_@@_limits_keyword_prop, \g_@@_differential_group_keyword_prop, \g_@@_symbol_keyword_prop}
 % A property list is created to store limits and variable keywords.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \prop_new:N \g_@@_limits_keyword_prop
 \prop_new:N \g_@@_differential_group_keyword_prop
+\prop_new:N \g_@@_symbol_keyword_prop
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \subsection{Muskip}
 %
@@ -1711,6 +1857,8 @@ end
 %   \item The spacing between the differentials and the integrand.
 %   \item The spacing between the integrand and the Jacobian.
 % \end{enumerate}
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \muskip_new:N \l_@@_symbol_inner_sep_muskip
 \muskip_new:N \l_@@_symbol_post_sep_muskip
@@ -1718,16 +1866,16 @@ end
 \muskip_new:N \l_@@_differential_sep_muskip
 \muskip_new:N \l_@@_jacobian_sep_muskip
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \subsection{String}
 %
 % \begin{codedescribe}[variable3]{\l_@@_display_mode_str}
 % Internal variable used to store the integral's display mode. The reason for using a \emph{string} stems from the lack of a \tsobj[macro, TF]{\tl_case:nn} macro.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \str_new:N \l_@@_display_mode_str
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \section{Auxiliary macros and sequences}
 %
@@ -1761,27 +1909,24 @@ end
 % \end{codesyntax}
 % Macro inverting the limits for the \tsobj[option]{invert-limits} option. The action is fully expandable and is more efficient than a \tsobj[macro]{\seq_inverse:N} in the context of this package, knowing that a maximum of two elements are present.
 % \end{codedescribe}
+%
 %    \begin{macrocode}
 \cs_new:Npn \@@_invert_limits:w #1,#2\q_stop{#2,#1}
 %    \end{macrocode}
 %
 % \begin{codedescribe}[macro3]{\@@_general_integral_symbol:}
 % We create a macro that contains the general expression for an integral: symbol, limits style, lower limit and upper limit. We just have to assign the tokens to compose a complete symbol, and possibly repeat the macro for integrals defined on several variables.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \cs_new:Npn \@@_general_integral_symbol:
    {
-      \tex_mathop:D
-         {
-            \l_@@_integral_symbol_tl
-            \l_@@_limits_style_tl
-            \c_math_subscript_token
-               { \l_@@_lower_limit_tl }
-            \c_math_superscript_token
-               { \l_@@_upper_limit_tl }
-         }
+      \l_@@_integral_symbol_tl
+      \l_@@_limits_style_tl
+      \c_math_subscript_token { \l_@@_lower_limit_tl }
+      \c_math_superscript_token { \l_@@_upper_limit_tl }
    }
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \subsection{Main sequences}
 %
@@ -1789,31 +1934,35 @@ end
 %
 % \begin{codedescribe}[variable3]{\l_@@_integral_symbol_seq}
 % One for the symbol (or the \emph{symbols}, if the key \tsobj[key]{limits*} is in use).
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \seq_new:N \l_@@_integral_symbol_seq
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \begin{codedescribe}[variable3]{\l_@@_integrand_seq}
 % One for the integrand (or \emph{the} integrands, if split into several parts by \tsobj[option]{nested} or \tsobj[option]{product}).
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \seq_new:N \l_@@_integrand_seq
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \begin{codedescribe}[variable3]{\l_@@_jacobian_seq}
 % One for the Jacobian.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \seq_new:N \l_@@_jacobian_seq
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \begin{codedescribe}[variable3]{\l_@@_differential_seq}
 % And finally, one for the differentials.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \seq_new:N \l_@@_differential_seq
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % This way, we can construct the final integral by varying how we extract the different elements from these sequences. Here is a more concrete example:
 %
@@ -1840,49 +1989,59 @@ end
 %
 % \begin{codedescribe}[variable3]{\l_@@_variables_seq}
 % Firstly, a sequence containing the variables.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \seq_new:N \l_@@_variables_seq
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \begin{codedescribe}[variable3]{\l_@@_limits_seq}
 % Then, a sequence containing the pairs of integration limits, that is to say the elements of the \tsobj[key]{limits} key separated in two by the semicolon.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \seq_new:N \l_@@_limits_seq
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \begin{codedescribe}[variable3]{\l_@@_upper_limits_seq, \l_@@_lower_limits_seq}
 % Two sequences that contain the upper and lower limits respectively. Thus, if the key \tsobj[key]{limits} contains the elements \texttt{a;b}, \texttt{c;d} and \texttt{e;f}, then the sequence of lower limits will contain the elements \texttt{a}, \texttt{c} and \texttt{e}, while the sequence of upper limits will contain the elements \texttt{b}, \texttt{d} and \texttt{f}.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \seq_new:N \l_@@_upper_limits_seq
 \seq_new:N \l_@@_lower_limits_seq
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \section{Integration limits}\label{sec:implementationbornes}
 %
-% \begin{codedescribe}[macro3]{\@@_has_pm_p:n}
-% We define a conditional macro that will handle the \texttt{+-<limit>} syntax. It simply checks that the first and second tokens of the \tsobj[key]{limits} key argument correspond respectively to \texttt{+} and \texttt{-}.
+% \begin{codedescribe}[variable3]{\q_@@_mark}
+% To handle the \texttt{+-} tokens inside \tsobj[key]{limits}' argument, we first create a quark used as a delimiter.
 % \end{codedescribe}
 %
 %    \begin{macrocode}
-\prg_new_conditional:Npnn \@@_has_pm:n #1 { p }
-   {
-      \bool_lazy_and:nnTF
-         { \exp_args:Ne \str_if_eq_p:nn { \str_item:nn { #1 } { 1 } } { + } }
-         { \exp_args:Ne \str_if_eq_p:nn { \str_item:nn { #1 } { 2 } } { - } }
-         { \prg_return_true: }
-         { \prg_return_false: }
-   }
+\quark_new:N \q_@@_mark
 %    \end{macrocode}
 %
-% \begin{codedescribe}[macro3]{\@@_trim_pm:w}
-% Then, a delimited macro is created to remove the \texttt{+-}
+% \begin{codedescribe}[macro3, EXP]{\@@_has_pm:n, \@@_has_pm_aux:w, \@@_has_pm_check:w, \@@_remove_plus_sign:w, \@@_remove_minus_sign:w}
+% We then define fully expandable delimited macros who verify if \texttt{+-} is found anywhere inside \tsobj[key]{limits}' argument, on top of two other macros which trims the signs left in the input stream.
 % \end{codedescribe}
 %
 %    \begin{macrocode}
-\cs_new:Npn \@@_trim_pm:w +-#1\q_stop{#1}
+\prg_new_conditional:Npnn \@@_has_pm:n #1 { p, TF }
+   { \@@_has_pm_aux:w #1 +- \q_@@_mark \q_stop }
+
+\cs_new:Npn \@@_has_pm_aux:w #1+-#2 \q_stop
+   { \@@_has_pm_check:w #2 \q_stop }
+
+\cs_new:Npn \@@_has_pm_check:w #1#2 \q_stop
+   {
+      \token_if_eq_meaning:NNTF \q_@@_mark #1
+         { \prg_return_false: }
+         { \prg_return_true: }
+   }
+
+\cs_new:Npn \@@_remove_plus_sign:w #1+#2\q_stop{#1#2}
+\cs_new:Npn \@@_remove_minus_sign:w #1-#2\q_stop{#1#2}
 %    \end{macrocode}
 %
 % \begin{codedescribe}[macro3, EXP]{\@@_parse_limits:n}
@@ -1892,7 +2051,7 @@ end
 % This macro executes one of the following actions depending on the boolean value that is true:
 % \begin{itemize}
 %   \item If the argument is a keyword defined for limits, the macro expands to its content, inverting it if necessary (depending on the status of \tsobj[variable3]{\l_@@_invert_limits_bool}).
-%   \item If the argument starts with the tokens \texttt{+-}, removes them and adds the signs manually.
+%   \item If the argument contains a special token, parses the limits consequently.
 %   \item If none of these two conditions are met, simply leaves the argument in the input stream.
 % \end{itemize}
 % \end{codedescribe}
@@ -1902,7 +2061,7 @@ end
    {
       \bool_case:nF
          {
-         { \prop_if_in_p:Nn \g_@@_limits_keyword_prop { #1 } }
+            { \prop_if_in_p:Nn \g_@@_limits_keyword_prop { #1 } }
             {
                \bool_if:NTF \l_@@_invert_limits_bool
                   {
@@ -1912,75 +2071,115 @@ end
                   }
                   { \prop_item:Nn \g_@@_limits_keyword_prop { #1 } }
             }
-         { \@@_has_pm_p:n { #1 } }
-            {
-               -\@@_trim_pm:w #1\q_stop,
-               +\@@_trim_pm:w #1\q_stop
-            }
+            { \exp_args:Ne \str_if_eq_p:nn { \str_item:nn { #1 } { 1 } } { < } }
+               { \exp_not:n { -\use_none:n #1, 0 } }
+            { \exp_args:Ne \str_if_eq_p:nn { \str_item:nn { #1 } { 1 } } { > } }
+               { \exp_not:n { 0, \use_none:n #1} }
+            { \exp_args:Ne \str_if_eq_p:nn { \str_item:nn { #1 } { 1 } } { @ } }
+               { \exp_not:n { \partial \use_none:n #1 } }
+            { \@@_has_pm_p:n { #1 } }
+               {
+                  \exp_not:n
+                     {
+                        \@@_remove_plus_sign:w #1 \q_stop
+                        ,
+                        \@@_remove_minus_sign:w #1 \q_stop
+                     }
+               }
          }
-      { #1 }
+      { \exp_not:n { #1 } }
    }
 %    \end{macrocode}
 %
 % \begin{codedescribe}[macro3]{\@@_set_limits_regular:}
-% Once the argument of the key \tsobj[key]{limits} has been converted into a sequence (action performed within \tsobj[macro]{.code:n} in the key declaration), each pair of limits is assigned to a temporary sequence. This sequence is created so that if a keyword is present, it is replaced by its corresponding limits according to the previous macro. The action is executed within a \tsobj[macro]{\romannumeral}-type expansion to avoid expanding limits containing fragile macros (such as \tsobj[macro]{\mathbb}). The lower and upper limits can then be extracted from this sequence and assigned to their respective sequences.
+% Once the argument of the key \tsobj[key]{limits} has been converted into a sequence (action performed within \tsobj[macro]{.code:n} in the key declaration), each pair of limits is assigned to a temporary sequence. This sequence is created so that if a keyword is present, it is replaced by its corresponding limits according to the previous macro. The lower and upper limits can then be extracted from this sequence and assigned to their respective sequences.
 % \end{codedescribe}
 %
 %    \begin{macrocode}
-\cs_new_protected:Nn \@@_set_limits_regular:
-   {
-      \seq_map_inline:Nn \l_@@_limits_seq
-         {
-            \seq_set_split:Nnf \l_tmpa_seq { , }
-               { \@@_parse_limits:n { ##1 } }
-            \seq_put_right:Ne \l_@@_lower_limits_seq
-               { \seq_item:Nn \l_tmpa_seq { 1 } }
-            \seq_put_right:Ne \l_@@_upper_limits_seq
-               { \seq_item:Nn \l_tmpa_seq { 2 } }
-         }
-   }
-%    \end{macrocode}
-%
-% \begin{codedescribe}[macro3]{\@@_set_limits_starred:}
-% The following macro is similar to the previous one, but it handles limits in the form of intervals when the key \tsobj[key]{limits*} is used.
-% \end{codedescribe}
-%
-%    \begin{macrocode}
-\cs_new_protected:Npn \@@_set_limits_starred:
+\cs_new_protected:Nn \@@_set_limits:
    {
       \seq_map_indexed_inline:Nn \l_@@_limits_seq
          {
-            \seq_set_split:Nnf \l_tmpa_seq { , }
+            \seq_set_split:Nne \l_tmpa_seq { , }
                { \@@_parse_limits:n { ##2 } }
             \bool_if:NTF \l_@@_invert_limits_bool
                {
-                  \tl_set:Ne \l_@@_lower_limit_tl
+                  \tl_set:Ne \l_tmpa_tl
+                     { \seq_item:Nn \l_tmpa_seq { 2 } }
+                  \tl_set:Ne \l_tmpb_tl
+                     { \seq_item:Nn \l_tmpa_seq { 1 } }
+                  \tl_if_empty:NT \l_tmpa_tl
                      {
-                        \seq_item:Nn \l_tmpa_seq { 2 }
-                        \tex_mathpunct:D,
-                        \seq_item:Nn \l_tmpa_seq { 1 }
+                        \tl_set_eq:NN \l_tmpa_tl \l_tmpb_tl
+                        \tl_set_eq:NN \l_tmpb_tl \c_empty_tl
                      }
                }
                {
-                  \tl_set:Ne \l_@@_lower_limit_tl
-                     {
-                        \seq_item:Nn \l_tmpa_seq { 1 }
-                        \tex_mathpunct:D,
-                        \seq_item:Nn \l_tmpa_seq { 2 }
-                     }
+                  \tl_set:Ne \l_tmpa_tl
+                     { \seq_item:Nn \l_tmpa_seq { 1 } }
+                  \tl_set:Ne \l_tmpb_tl
+                     { \seq_item:Nn \l_tmpa_seq { 2 } }
                }
-            \bool_if:NTF \l_@@_invert_limits_bool
-               { \seq_put_right:Ne \l_@@_upper_limits_seq }
-               { \seq_put_right:Ne \l_@@_lower_limits_seq }
+            \bool_if:NT \l_@@_interval_limits_bool
                {
-                  \str_case_e:nnF { \seq_item:Nn \l_tmpa_seq { 1 } }
-                     { { -\infty } { \tex_left:D \c_@@_right_bracket_tl } }
-                     { \tex_left:D \c_@@_left_bracket_tl }
-                  \tl_use:N \l_@@_lower_limit_tl
-                  \str_case_e:nnF { \seq_item:Nn \l_tmpa_seq { 2 } }
-                  { { +\infty } { \tex_right:D \c_@@_left_bracket_tl } }
-                     { \tex_right:D \c_@@_right_bracket_tl }
+                  \tl_set:Ne \l_tmpa_tl
+                     {
+                        \exp_args:Ne \str_if_eq:nnTF { \l_tmpa_tl } { -\infty }
+                           { \c_@@_right_bracket_tl }
+                           { \c_@@_left_bracket_tl }
+                        \l_tmpa_tl
+                        \tex_mathpunct:D \l_@@_interval_sep_tl
+                        \l_tmpb_tl
+                        \exp_args:Ne \str_if_eq:nnTF { \l_tmpb_tl } { +\infty }
+                           { \c_@@_left_bracket_tl }
+                           { \c_@@_right_bracket_tl }
+                     }
+                  \tl_set_eq:NN \l_tmpb_tl \c_empty_tl
                }
+         \bool_if:NT \l_@@_explicit_limits_bool
+            {
+               \bool_if:NTF \l_@@_interval_limits_bool
+                  {
+                     \tl_set:Nn
+                        \l_@@_explicit_limits_relation_tl
+                        { \in }
+                     \tl_if_empty:NF \l_tmpa_tl
+                        {
+                           \tl_put_left:Nn \l_tmpa_tl
+                              {
+                                 \seq_item:Nn \l_@@_variables_seq { -##1 }
+                                 \l_@@_explicit_limits_relation_tl
+                              }
+                        }
+                  }
+                  {
+                     \tl_set:Nn
+                        \l_@@_explicit_limits_relation_tl
+                        { = }
+                     \tl_if_empty:NF \l_tmpa_tl
+                        {
+                           \tl_put_left:Nn \l_tmpa_tl
+                              {
+                                 \seq_item:Nn \l_@@_variables_seq { -##1 }
+                                 \l_@@_explicit_limits_relation_tl
+                              }
+                        }
+                     \tl_if_empty:NF \l_tmpb_tl
+                        {
+                           \tl_put_left:Nn \l_tmpb_tl
+                              {
+                                 \seq_item:Nn \l_@@_variables_seq { -##1 }
+                                 \l_@@_explicit_limits_relation_tl
+                              }
+                        }
+                  }
+            }
+            \seq_put_right:NV
+               \l_@@_lower_limits_seq
+               \l_tmpa_tl
+            \seq_put_right:NV
+               \l_@@_upper_limits_seq
+               \l_tmpb_tl
          }
    }
 %    \end{macrocode}
@@ -2083,6 +2282,41 @@ end
    }
 %    \end{macrocode}
 %
+% \begin{codedescribe}[macro3]{\@@_set_variables:n}
+% \begin{codesyntax}
+%   \tsobj[macro3]{\@@_set_variables:n} \tsargs[marg]{variables}
+% \end{codesyntax}
+% This macro assigns variables based on the presence of a keyword whilst modifying certain boolean values; calling it disables the insertion of the default variable and controls whether the display of derivatives is triggered.
+% \end{codedescribe}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_set_variables:n #1
+   {
+      \bool_set_true:N \l__intexgral_custom_variables_bool
+         \str_if_eq:nnTF { #1 } { none }
+            { \bool_set_true:N \l__intexgral_deactivate_variables_bool }
+            {
+               \bool_set_false:N \l__intexgral_deactivate_variables_bool
+               \prop_get:NnNTF
+               \g__intexgral_differential_group_keyword_prop { #1 } \l_tmpa_tl
+                  {
+                     \seq_set_split:NnV
+                     \l__intexgral_variables_seq
+                     { , }
+                     \l_tmpa_tl
+                     \seq_if_exist:cTF { g__intexgral_#1_jacobian_seq }
+                        {
+                           \seq_set_eq:Nc
+                              \l__intexgral_jacobian_seq
+                              { g__intexgral_#1_jacobian_seq }
+                        }
+                        { \msg_warning:nnn { intexgral } { no-jacobian } { #1 } }
+                  }
+                  { \seq_set_split:Nnn \l__intexgral_variables_seq { , } { #1 } }
+            }
+   }
+%    \end{macrocode}
+%
 % \section{Special syntax}
 %
 % \begin{codedescribe}[macro3, EXP]{\@@_retrieve_key_name:w}
@@ -2133,12 +2367,34 @@ end
       \keys_if_exist:nVTF { integral } \l_@@_key_name_tl
          { \keys_set:nn { integral } { #1 } }
          {
-            \regex_split:nnN { : } { #1 } \l_tmpa_seq
+            \seq_clear:N \l_@@_tmpc_seq
+            \regex_split:nnN { : } { #1 } \l_@@_tmpa_seq
+            \seq_set_split:Nne \l_@@_tmpb_seq
+               { ~ }
+               { \seq_item:Nn \l_@@_tmpa_seq { 1 } }
+            \seq_pop_left:NN \l_@@_tmpb_seq \l_tmpa_tl
+
+            \prop_get:NVN \g_@@_symbol_keyword_prop
+               \l_tmpa_tl
+               \l_tmpb_tl
+
+            \quark_if_no_value:NTF \l_tmpb_tl
+               {
+                  \seq_put_right:Ne \l_@@_tmpc_seq
+                     { \seq_item:Nn \l_@@_tmpa_seq { 1 } }
+                  \tl_set:Nn \l_@@_tmpb_tl { \int }
+               }
+               {
+                  \seq_put_right:Ne \l_@@_tmpc_seq
+                     { \seq_use:Nn \l_@@_tmpb_seq { ~ } }
+                  \tl_set_eq:NN \l_@@_tmpb_tl \l_tmpb_tl
+               }
+
             \str_if_eq:eeTF
-               { \seq_item:Nn \l_tmpa_seq { 2 } }
+               { \seq_item:Nn \l_@@_tmpa_seq { 2 } }
                { +j }
                {
-                  \exp_args:NNne \seq_set_item:Nnn \l_tmpa_seq { 2 }
+                  \exp_args:NNne \seq_set_item:Nnn \l_@@_tmpa_seq { 2 }
                      {
                         \seq_use:Nn
                            \l_@@_default_variables_seq
@@ -2147,43 +2403,50 @@ end
                      }
                }
                {
-                  \int_compare:nNnT { \seq_count:N \l_tmpa_seq } < { 2 }
+                  \int_compare:nNnT { \seq_count:N \l_@@_tmpa_seq } < { 2 }
                      {
                         \seq_put_right:Ne
-                           \l_tmpa_seq
+                           \l_@@_tmpa_seq
                            { \seq_use:Nn \l_@@_default_variables_seq { , } }
                      }
                }
-         \int_compare:nNnT { \seq_count:N \l_tmpa_seq } < { 3 }
-            { \seq_put_right:Nn \l_tmpa_seq { d } }
-         \seq_set_split:Nne \l_tmpb_seq
-            { + }
-            { \seq_item:Nn \l_tmpa_seq { 2 } }
-         \keys_set:ne { integral }
-            {
-               limits    = { \seq_item:Nn \l_tmpa_seq { 1 } },
-               variables = { \seq_item:Nn \l_tmpb_seq { 1 } },
-               mode      =
-                  {
-                     \str_case:enF { \seq_item:Nn \l_tmpa_seq { 3 } }
-                        {
-                           { d       } { default }
-                           { n       } { nested  }
-                           { p       } { product }
-                           { default } { default }
-                           { nested  } { nested  }
-                           { product } { product }
-                        }
-                        { default }
-                  },
-               \bool_if:nT
-                  {
-                     \int_compare_p:nNn { \seq_count:N \l_tmpb_seq } > { 1 }
-                     &&
-                     \str_if_eq_p:en { \seq_item:Nn \l_tmpb_seq { 2 } } { j }
-                  }
-                  { jacobian }
-            }
+
+            \int_compare:nNnT { \seq_count:N \l_@@_tmpa_seq } < { 3 }
+               { \seq_put_right:Nn \l_@@_tmpa_seq { d } }
+
+            \seq_set_split:Nne \l_@@_tmpd_seq
+               { + }
+               { \seq_item:Nn \l_@@_tmpa_seq { 2 } }
+
+            \keys_set:ne { integral }
+               {
+                  symbol = \exp_not:V \l_@@_tmpb_tl,
+                  limits    = { \seq_item:Nn \l_@@_tmpc_seq { 1 } },
+                  variables = { \seq_item:Nn \l_@@_tmpd_seq { 1 } },
+                  mode      =
+                     {
+                        \str_case:enF { \seq_item:Nn \l_@@_tmpa_seq { 3 } }
+                           {
+                              { d       } { default }
+                              { n       } { nested  }
+                              { p       } { product }
+                              { default } { default }
+                              { nested  } { nested  }
+                              { product } { product }
+                           }
+                           { default }
+                     },
+                  \str_case_e:nn { \seq_item:Nn \l_@@_tmpd_seq { 2 } }
+                     {
+                        { j } { jacobian, }
+                        { v } { diff-vec, }
+                     }
+                  \str_case_e:nn { \seq_item:Nn \l_@@_tmpd_seq { 3 } }
+                     {
+                        { j } { jacobian, }
+                        { v } { diff-vec, }
+                     }
+               }
          }
    }
 %    \end{macrocode}
@@ -2495,6 +2758,7 @@ end
 % \begin{codedescribe}[macro3]{\@@_print_integral:}
 % The main macro typesetting the integral first increments the global counter allowing each integral to be numbered. Then, it carries out the preparatory actions explained previously. Finally, depending on the placement of the differentials and the requested display mode, one of the six macros is called.
 % \end{codedescribe}
+%
 %    \begin{macrocode}
 \cs_new_protected:Nn \@@_print_integral:
    {
@@ -2557,21 +2821,29 @@ end
 
       limits .code:n =
          {
-            \seq_set_split:Nnn \l_@@_limits_seq { ; } { #1 }
-            \@@_set_limits_regular:
-            \@@_generate_integral_sequence:
+            \seq_set_split:Nnn \l__intexgral_limits_seq { ; } { #1 }
+            \__intexgral_set_limits:
+            \__intexgral_generate_integral_sequence:
          },
 
       limits* .code:n =
          {
-            \seq_set_split:Nnn \l_@@_limits_seq { ; } { #1 }
-            \@@_set_limits_starred:
-            \@@_generate_integral_sequence:
+            \bool_set_true:N \l__intexgral_interval_limits_bool
+            \seq_set_split:Nnn \l__intexgral_limits_seq { ; } { #1 }
+            \__intexgral_set_limits:
+            \__intexgral_generate_integral_sequence:
          },
 
-      llimit .tl_set:N = \l_@@_lower_limit_tl,
-
-      ulimit .tl_set:N = \l_@@_upper_limit_tl,
+      llimit .code:n =
+         {
+            \msg_warning:nn { intexgral } { llimit-deprecated }
+            \tl_set:Nn \l_@@_lower_limit_tl { #1 }
+         },
+      ulimit .code:n =
+         {
+            \msg_warning:nn { intexgral } { ulimit-deprecated }
+            \tl_set:Nn \l_@@_upper_limit_tl { #1 }
+         },
 
       symbol .code:n =
          {
@@ -2608,6 +2880,7 @@ end
 
       domain .code:n =
          {
+            \msg_warning:nn { intexgral } { domain(*)-deprecated }
             \tl_set:Nn \l_tmpa_tl { #1 }
             \seq_set_split:NnV \l_@@_domain_seq { * } \l_tmpa_tl
             \seq_map_inline:Nn \l_@@_domain_seq
@@ -2629,6 +2902,7 @@ end
 
       domain* .code:n =
          {
+            \msg_warning:nn { intexgral } { domain(*)-deprecated }
             \tl_set:Nn \l_tmpa_tl { #1 }
             \seq_set_split:NnV \l_@@_domain_seq { * } \l_tmpa_tl
             \seq_map_inline:Nn \l_@@_domain_seq
@@ -2649,32 +2923,13 @@ end
          },
 
       boundary .code:n =
-         { \tl_set:Nn \l_@@_lower_limit_tl { \partial #1 } },
+         {
+            \msg_warning:nn { intexgral } { boundary-deprecated }
+            \tl_set:Nn \l_@@_lower_limit_tl { \partial #1 }
+         },
 
       variables .code:n =
-         {
-            \bool_set_true:N \l_@@_custom_variables_bool
-            \str_if_eq:nnTF { #1 } { none }
-               { \bool_set_true:N \l_@@_deactivate_variables_bool }
-               {
-                  \prop_get:NnNTF
-                  \g_@@_differential_group_keyword_prop { #1 } \l_tmpa_tl
-                     {
-                        \seq_set_split:NnV
-                        \l_@@_variables_seq
-                        { , }
-                        \l_tmpa_tl
-                        \seq_if_exist:cTF { g_@@_#1_jacobian_seq }
-                           {
-                              \seq_set_eq:Nc
-                                 \l_@@_jacobian_seq
-                                 { g_@@_#1_jacobian_seq }
-                           }
-                           { \msg_warning:nnn { intexgral } { no-jacobian } { #1 } }
-                     }
-                     { \seq_set_split:Nnn \l_@@_variables_seq { , } { #1 } }
-               }
-         },
+         { \__intexgral_set_variables:n { #1 } },
 
       jacobian .code:n =
          { \bool_set_true:N \l_@@_jacobian_bool },
@@ -2736,10 +2991,12 @@ end
       innersymbsep .muskip_set:N = \l_@@_symbol_inner_sep_muskip,
       vectorstyle  .tl_set:N     = \l_@@_vectorial_differential_style_tl,
       domainstyle  .tl_set:N     = \l_@@_domain_style_tl,
+      explicit-lim .bool_set:N   = \l_@@_explicit_limits_bool,
+      intervalsep  .tl_set:N     = \l_@@_interval_sep_tl,
       novar        .code:n =
          {
             \msg_warning:nn { intexgral } { novar-deprecated }
-            \bool_set_true:N \l_@@_deactivate_variables_bool,
+            \bool_set_true:N \l_@@_deactivate_variables_bool
          },
       delim .choice:,
          delim / brackets .code:n =
@@ -2830,6 +3087,7 @@ end
 % \itshape
 % This macro is documented in \cref{subsubsec:limitskey}.
 % \end{codedescribe}
+%
 %    \begin{macrocode}
 \NewDocumentCommand\NewLimitsKeyword{ m m }
    {
@@ -2843,6 +3101,7 @@ end
 % \itshape
 % This macro is documented in \cref{subsubsec:limitskey}.
 % \end{codedescribe}
+%
 %    \begin{macrocode}
 \NewDocumentCommand\RenewLimitsKeyword{ m m }
    {
@@ -2856,6 +3115,7 @@ end
 % \itshape
 % This macro is documented in \cref{subsubsec:limitskey}.
 % \end{codedescribe}
+%
 %    \begin{macrocode}
 \NewDocumentCommand\ProvideLimitsKeyword{ m m }
    {
@@ -2885,6 +3145,7 @@ end
 % \end{codesyntax}
 % Just like for the limits, we register the groups of differentials in a property list, with their name, value and eventually their associated jacobian.
 % \end{codedescribe}
+%
 %    \begin{macrocode}
 \cs_new_protected:Npn \@@_new_variables_group:nnn #1#2#3
    {
@@ -2903,6 +3164,7 @@ end
 % \itshape
 % This macro is documented in \cref{subsubsec:variableskey}.
 % \end{codedescribe}
+%
 %    \begin{macrocode}
 \NewDocumentCommand\NewVariableKeyword{ m m o }
    {
@@ -2959,12 +3221,23 @@ end
 %
 % \subsection{Keywords for symbols}
 %
-% This section does not require an intermediate macro, since we modify the keys of the \emph{integral} module directly.
+% \begin{codedescribe}[macro3]{\@@_new_symbol_group:nn}
+% \begin{codesyntax}
+%   \tsobj[macro3]{\@@_new_symbol_group:nn} \tsargs[marg]{keyword} \tsargs[marg]{macro}
+% \end{codesyntax}
+% Symbol keywords are kept solely for the purposes of analysing special syntax.
+% \end{codedescribe}
+%
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_new_symbol_group:nn #1#2
+   { \prop_gput:Nnn \g_@@_symbol_keyword_prop { #1 } { #2 } }
+%    \end{macrocode}
 %
 % \begin{codedescribe}[macro]{\NewSymbolKeyword}
 % \itshape
 % This macro is documented in \cref{subsec:symbolkey}.
 % \end{codedescribe}
+%
 %    \begin{macrocode}
 \NewDocumentCommand\NewSymbolKeyword{ m m }
    {
@@ -2973,12 +3246,13 @@ end
       \keys_if_exist:nnTF { integral } { #1 }
       { \msg_error:nnn { intexgral } { symb-key-alr-def } { #1 } }
       {
+         \@@_new_symbol_group:nn { #1 } { #2 }
          \keys_define:nn { integral }
             {
                #1 .meta:n =
                {
                   symbol=#2,
-                  llimit=##1
+                  limits={##1}
                },
             }
       }
@@ -3003,7 +3277,7 @@ end
                   #1 .meta:n =
                   {
                      symbol=#2,
-                     llimit=##1
+                     limits={##1}
                   }
                }
          }
@@ -3028,7 +3302,7 @@ end
                   #1 .meta:n =
                      {
                         symbol=#2,
-                        llimit=##1
+                        limits={##1}
                      },
                }
          }
@@ -3049,7 +3323,7 @@ end
             #1 .meta:n =
                {
                   symbol=#2,
-                  llimit=##1
+                  limits={##1}
                },
          }
    }
@@ -3080,14 +3354,17 @@ end
 %
 % \begin{codedescribe}[macro]{\invertdiff}
 % Just a trivial definition that simply inverts the boolean seen at the beginning of the implementation.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \NewDocumentCommand\invertdiff{ }
    { \bool_set_inverse:N \l_@@_invert_differential_bool }
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \begin{codedescribe}[macro]{\differentials, \jacobian}
 % We define these three macros such that their use outside of \tsobj[macro]{\integral} triggers an error message.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \cs_new_protected:Npn \differentials
    { \msg_error:nn { intexgral } { differentials-outside } }
@@ -3096,10 +3373,11 @@ end
 \cs_new_protected:Npn \variables
    { \msg_error:nn { intexgral } { variables-outside } }
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \begin{codedescribe}[macro3]{\@@_print_primitive:}
 % This macro is used by \tsobj[macro]{\antideriv} to typeset the antiderivative.
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \cs_new_protected:Nn \@@_print_primitive:
    {
@@ -3116,9 +3394,10 @@ end
       \c_math_superscript_token { \l_@@_upper_limit_tl }
    }
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \begin{codedescribe}[macro]{\antideriv}
+% \end{codedescribe}
+%
 %    \begin{macrocode}
 \NewDocumentCommand\antideriv{ O{} m }
    {
@@ -3129,7 +3408,6 @@ end
       \group_end:
    }
 %    \end{macrocode}
-% \end{codedescribe}
 %
 % \begin{codedescribe}[macro]{\integral}
 % The final macro is only a few lines long. If an optional argument is provided, it performs the necessary checks to determine the nature of that argument (whether it follows special syntax or not) and assigns the keys accordingly. It then assigns the main argument to the corresponding token before calling the central macro that constructs the entire expression. The entire process is executed within a group so that all modifications remain local.\par
@@ -3209,6 +3487,8 @@ end
    jacobiansep  = {0mu},
    vectorstyle  = \vec,
    domainstyle  = \mathbb,
+   explicit-lim = false,
+   intervalsep  = {,},
    delim        = brackets,
 }
 %</package>

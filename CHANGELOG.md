@@ -6,6 +6,27 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.4.0] - 2026-12-30
+
+### Added
+
+- Symbol modification is now integrated into the special syntax.
+- Tokens `<`, `>` and `@` for interpreting limits.
+- Keys `explicit-lim` and `intervalsep`.
+
+### Changed
+
+- Internal modification of the `limits` key to support indefinite integrals.
+- The `+-` tokens can be placed anywhere for symmetric limits, not just at the beginning ([issue #18](https://github.com/TeXackers/intexgral/issues/18)).
+
+### Fixed
+
+- Bug where disabling differentials was never overridden ([issue #22](https://github.com/TeXackers/intexgral/issues/22)).
+
+### Deprecated
+
+- Keys `llimit`, `ulimit`, `domain(*)` and `boundary`.
+
 ## [4.3.1] - 2026-09-21
 
 ### Fixed

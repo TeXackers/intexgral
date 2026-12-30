@@ -1,7 +1,20 @@
-                    ANNOUNCEMENT FOR INTEXGRAL v4.3.1
-                                (2026-09-21)
+                    ANNOUNCEMENT FOR INTEXGRAL v4.4.0
+                                (2026-12-30)
 
 Changes
 ----------------
+
+Added
+- Symbol modification is now integrated into the special syntax.
+- Tokens "<", ">" and "@" for interpreting limits.
+- Keys explicit-lim and intervalsep.
+
+Changed
+- Internal modification of the limits key to support indefinite integrals.
+- The "+-" tokens can be placed anywhere for symmetric limits, not just at the beginning (issue #18).
+
 Fixed
-- Display issue between nint and limits-mode (issue #9).
+- Bug where disabling differentials was never overridden (issue #22).
+
+Deprecated
+- Keys llimit, ulimit, domain(*) and boundary are deprecated.
