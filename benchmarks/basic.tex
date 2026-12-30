@@ -1,0 +1,13 @@
+\documentclass{minimal}
+\nonstopmode
+\usepackage{intexgral}
+
+\newcount\benchmarkcount
+\newbox\benchmarkbox
+\begin{document}
+\benchmarkcount=0
+\loop\ifnum\benchmarkcount<100
+   \setbox\benchmarkbox=\hbox{$\integral{x}$}
+   \advance\benchmarkcount by 1
+\repeat
+\end{document}

@@ -1,0 +1,1234 @@
+%%
+%% This is file `intexgral.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% intexgral-en.dtx  (with options: `package')
+%% 
+%% ┌─────────────────────────────────────────────────────────────┐
+%% │                                                             │
+%% │                  The “intexgral” package                    │
+%% │           A LaTeX package for typesetting integrals         │
+%% │                                                             │
+%% │  Copyright (C) 2025-2026 Valentin Dao                       │
+%% │                                                             │
+%% │  This file may be distributed and/or modified under the     │
+%% │  conditions of the LaTeX Project Public License, either     │
+%% │  version 1.3c of this license or (at your option) any       │
+%% │  later version.                                             │
+%% │                                                             │
+%% │  The latest version of this license is in:                  │
+%% │                                                             │
+%% │    > http://www.latex-project.org/lppl.txt                  │
+%% │                                                             │
+%% │  This work has the LPPL maintenance status 'maintained'     │
+%% │  and the current maintainer is Valentin Dao                 │
+%% │  (vdao.texdev@gmail.com).                                   │
+%% │                                                             │
+%% │  This work consists of the files listed in the              │
+%% │  'MANIFEST.md' file.                                        │
+%% │                                                             │
+%% │  The repository of this work can be found here:             │
+%% │                                                             │
+%% │    > https://github.com/TeXackers/intexgral                 │
+%% │                                                             │
+%% └─────────────────────────────────────────────────────────────┘
+%% 
+\NeedsTeXFormat{LaTeX2e}
+\RequirePackage{expl3}[2024-12-08]
+
+\def\intexgral@module{intexgral}
+\def\intexgral@version{4.3.1}
+\def\intexgral@date{2026-09-21}
+\def\intexgral@description{A LaTeX package for typesetting integrals}
+
+\ProvidesExplPackage
+   \intexgral@module
+   \intexgral@date
+   \intexgral@version
+   \intexgral@description
+\msg_new:nnn { intexgral } { expl3-too-old }
+   {
+      Your~expl3~installation~is~too~old,~
+      "intexgral"~requires~expl3~dated~2024-12-08~or~later.\iow_newline:
+      Package~loading~has~been~aborted.\iow_newline:
+      \msg_see_documentation_text:n { intexgral }
+   }
+
+\@ifpackagelater{expl3}{2024-12-08}{}
+   { \msg_critical:nn { intexgral } { expl3-too-old } }
+\hook_gput_code:nnn { begindocument/before } { . }
+   { \cs_if_exist:NF \mathbb { \RequirePackage{amsfonts} } }
+\bool_new:N \l__intexgral_invert_limits_bool
+\bool_new:N \l__intexgral_deactivate_variables_bool
+\bool_new:N \l__intexgral_invert_differential_bool
+\tl_new:N \l__intexgral_default_differential_symbol_tl
+\tl_new:N \l__intexgral_limits_style_tl
+\keys_define:nn { intexgral }
+   {
+      invert-limits .bool_set:N = \l__intexgral_invert_limits_bool,
+      invert-limits .usage:n    = { preamble },
+      invert-limits .initial:n  = { false },
+
+      invert-diff .bool_set:N = \l__intexgral_invert_differential_bool,
+      invert-diff .usage:n    = { preamble },
+      invert-diff .initial:n  = { false },
+
+      limits-mode .choice:,
+      limits-mode / limits .code:n =
+         { \tl_set_eq:NN \l__intexgral_limits_style_tl \tex_limits:D },
+      limits-mode / nolimits .code:n =
+         { \tl_set_eq:NN \l__intexgral_limits_style_tl \tex_nolimits:D },
+
+      limits-mode .usage:n   = { preamble },
+      limits-mode .initial:n = { nolimits },
+
+      italic .choice:,
+         italic / true .code:n  =
+            {
+               \tl_set:Nn \l__intexgral_default_differential_symbol_tl
+                  { \mathnormal{d} }
+            },
+         italic / false .code:n =
+            {
+            \tl_set:Nn \l__intexgral_default_differential_symbol_tl
+               { \mathrm{d} }
+            },
+      italic .usage:n   = { preamble },
+      italic .initial:n = { false },
+
+      upright .choice:,
+         upright / true .code:n  =
+            {
+               \tl_set:Nn \l__intexgral_default_differential_symbol_tl
+                  { \mathrm{d} }
+            },
+         upright / false .code:n =
+            {
+               \tl_set:Nn \l__intexgral_default_differential_symbol_tl
+                  { \mathnormal{d} }
+            },
+      upright .usage:n   = { preamble },
+      upright .initial:n = { true }
+   }
+
+\ProcessKeyOptions[intexgral]
+\int_gzero_new:N \g__intexgral_integral_number_int
+\cs_new:Nn \__intexgral_warning_msg_header: {
+   (
+      integral~no.~
+      \int_use:N\g__intexgral_integral_number_int\c_space_tl
+      \msg_line_context:
+   )
+   \iow_newline:
+}
+\msg_new:nnnn { intexgral } { symb-key-alr-def }
+   { Symbol~key~"\tl_trim_spaces:n{#1}"~is~already~defined. }
+   { Use~\token_to_str:N \RenewSymbolKeyword\ instead. }
+
+\msg_new:nnnn { intexgral } { symb-key-not-def }
+   { Symbol~key~"\tl_trim_spaces:n{#1}"~is~not~defined. }
+   { Use~\token_to_str:N \NewSymbolKeyword\ instead. }
+
+\msg_new:nnnn { intexgral } { diff-group-alr-def }
+   { Differential~group~"\tl_trim_spaces:n{#1}"~is~already~defined. }
+   { Use~\token_to_str:N \RenewVariableKeyword\ instead. }
+
+\msg_new:nnnn { intexgral } { diff-group-not-def }
+   { Differential~group~"\tl_trim_spaces:n{#1}"~is~not~defined. }
+   { Use~\token_to_str:N \NewVariableKeyword\ instead. }
+
+\msg_new:nnnn { intexgral } { lim-group-alr-def }
+   { Limits~group~"\tl_trim_spaces:n{#1}"~is~already~defined. }
+   { Use~\token_to_str:N \RenewLimitsKeyword\ instead. }
+
+\msg_new:nnnn { intexgral } { lim-group-not-def }
+   { Limits~group~"\tl_trim_spaces:n{#1}"~is~not~defined. }
+   { Use~\NewLimitsKeyword\ instead. }
+
+\msg_new:nnn { intexgral } { key-exists-for-lim }
+   {
+      Symbol~key~already~defined~with~
+      \token_to_str:N \NewLimitsKeyword\ \__intexgral_warning_msg_header:
+      Key~"#1"~already~exists~for~predefined~limits.~
+      This~can~disrupt~the~functioning~of~the~special~syntax.
+   }
+
+\msg_new:nnn { intexgral } { unknown-symb }
+   {
+      Unknown~integral~symbol~\__intexgral_warning_msg_header:
+      The~symbol~\tl_trim_spaces:n{#1}~has~been~replaced~with~
+      \token_to_str:N\int.
+   }
+
+\msg_new:nnn { intexgral } { no-jacobian }
+   {
+      Jacobian~unavailable~\__intexgral_warning_msg_header:
+      A~Jacobian~was~requested~for~the~"#1"~keyword,
+      ~but~none~was~declared~for~the~latter.
+   }
+
+\msg_new:nnn { intexgral } { use-glyph-instead }
+   {
+      Consider~using~the~dedicated~glyph~\__intexgral_warning_msg_header:
+      The~key~"nint"~was~used~with~fewer~than~
+      5~regular~integral~signs.
+   }
+
+\msg_new:nnn { intexgral } { differentials-outside }
+   { \cs_to_str:N\differentials~cannot~appear~outside~of~an~integral. }
+
+\msg_new:nnn { intexgral } { jacobian-outside }
+   { \cs_to_str:N\jacobian~cannot~appear~outside~of~an~integral. }
+
+\msg_new:nnn { intexgral } { variables-outside }
+   { \cs_to_str:N\variables~cannot~appear~outside~of~an~integral. }
+
+\msg_new:nnn { intexgral } { novar-deprecated }
+   {
+      The~key~"novar"~is~deprecated~\__intexgral_warning_msg_header:
+      Use~"defaultvar=none"~instead.
+   }
+\cs_generate_variant:Nn \str_if_eq:nnTF      { neTF }
+\cs_generate_variant:Nn \str_if_eq:nnF       { neF  }
+\cs_generate_variant:Nn \keys_if_exist:nnTF  { nVTF }
+\cs_generate_variant:Nn \seq_use:Nn          { Ne   }
+\cs_generate_variant:Nn \str_if_eq_p:nn      { en   }
+\cs_generate_variant:Nn \prop_gput:Nnn       { Nne  }
+\cs_generate_variant:Nn \seq_gset_split:Nnn  { cnn  }
+\cs_generate_variant:Nn \seq_set_split:Nnn   { Nnf }
+\tl_new:N \l__intexgral_integrand_tl
+\tl_new:N \l__intexgral_integral_symbol_tl
+\tl_set_eq:NN \l__intexgral_integral_symbol_tl \int
+\tl_new:N \l__intexgral_lower_limit_tl
+\tl_new:N \l__intexgral_upper_limit_tl
+\tl_new:N \l__intexgral_differential_symbol_tl
+\tl_new:N \l__intexgral_vectorial_differential_style_tl
+\tl_new:N \l__intexgral_domain_style_tl
+\tl_new:N \l__intexgral_domain_char_tl
+\tl_new:N \l__intexgral_domain_dimension_tl
+\tl_const:Nn \c__intexgral_left_bracket_tl { [ }
+\tl_const:Nn \c__intexgral_right_bracket_tl { ] }
+\tl_new:N \l__intexgral_key_name_tl
+\tl_new:N \l__intexgral_primitive_tl
+\tl_new:N \l__intexgral_primitive_left_delim_tl
+\tl_new:N \l__intexgral_primitive_right_delim_tl
+\tl_new:N \l__intexgral_primitive_left_delim_size_tl
+\tl_new:N \l__intexgral_primitive_right_delim_size_tl
+\bool_new:N \l__intexgral_manual_differential_bool
+\bool_new:N \l__intexgral_manual_jacobian_bool
+\bool_new:N \l__intexgral_custom_variables_bool
+\bool_new:N \l__intexgral_separate_integral_bool
+\bool_new:N \l__intexgral_vectorial_differential_bool
+\bool_new:N \l__intexgral_jacobian_bool
+\seq_new:N \l__intexgral_domain_seq
+\seq_new:N \l__intexgral_default_variables_seq
+\seq_new:N \l__intexgral_default_vectorial_variables_seq
+\clist_new:N \l__intexgral_differential_order_clist
+\prop_new:N \g__intexgral_limits_keyword_prop
+\prop_new:N \g__intexgral_differential_group_keyword_prop
+\muskip_new:N \l__intexgral_symbol_inner_sep_muskip
+\muskip_new:N \l__intexgral_symbol_post_sep_muskip
+\muskip_new:N \l__intexgral_variable_sep_muskip
+\muskip_new:N \l__intexgral_differential_sep_muskip
+\muskip_new:N \l__intexgral_jacobian_sep_muskip
+\str_new:N \l__intexgral_display_mode_str
+\cs_new_protected:Npn \__intexgral_mkern:N #1
+   { \tex_mkern:D #1 \scan_stop: }
+\cs_new_eq:NN \__intexgral_mathchoice:nnnn \mathchoice
+\cs_new:Npn \__intexgral_invert_limits:w #1,#2\q_stop{#2,#1}
+\cs_new:Npn \__intexgral_general_integral_symbol:
+   {
+      \tex_mathop:D
+         {
+            \l__intexgral_integral_symbol_tl
+            \l__intexgral_limits_style_tl
+            \c_math_subscript_token
+               { \l__intexgral_lower_limit_tl }
+            \c_math_superscript_token
+               { \l__intexgral_upper_limit_tl }
+         }
+   }
+\seq_new:N \l__intexgral_integral_symbol_seq
+\seq_new:N \l__intexgral_integrand_seq
+\seq_new:N \l__intexgral_jacobian_seq
+\seq_new:N \l__intexgral_differential_seq
+\seq_new:N \l__intexgral_variables_seq
+\seq_new:N \l__intexgral_limits_seq
+\seq_new:N \l__intexgral_upper_limits_seq
+\seq_new:N \l__intexgral_lower_limits_seq
+\prg_new_conditional:Npnn \__intexgral_has_pm:n #1 { p }
+   {
+      \bool_lazy_and:nnTF
+         { \exp_args:Ne \str_if_eq_p:nn { \str_item:nn { #1 } { 1 } } { + } }
+         { \exp_args:Ne \str_if_eq_p:nn { \str_item:nn { #1 } { 2 } } { - } }
+         { \prg_return_true: }
+         { \prg_return_false: }
+   }
+\cs_new:Npn \__intexgral_trim_pm:w +-#1\q_stop{#1}
+\cs_new:Npn \__intexgral_parse_limits:n #1
+   {
+      \bool_case:nF
+         {
+         { \prop_if_in_p:Nn \g__intexgral_limits_keyword_prop { #1 } }
+            {
+               \bool_if:NTF \l__intexgral_invert_limits_bool
+                  {
+                     \exp_last_unbraced:Ne \__intexgral_invert_limits:w
+                        { \prop_item:Nn \g__intexgral_limits_keyword_prop { #1 } }
+                        \q_stop
+                  }
+                  { \prop_item:Nn \g__intexgral_limits_keyword_prop { #1 } }
+            }
+         { \__intexgral_has_pm_p:n { #1 } }
+            {
+               -\__intexgral_trim_pm:w #1\q_stop,
+               +\__intexgral_trim_pm:w #1\q_stop
+            }
+         }
+      { #1 }
+   }
+\cs_new_protected:Nn \__intexgral_set_limits_regular:
+   {
+      \seq_map_inline:Nn \l__intexgral_limits_seq
+         {
+            \seq_set_split:Nnf \l_tmpa_seq { , }
+               { \__intexgral_parse_limits:n { ##1 } }
+            \seq_put_right:Ne \l__intexgral_lower_limits_seq
+               { \seq_item:Nn \l_tmpa_seq { 1 } }
+            \seq_put_right:Ne \l__intexgral_upper_limits_seq
+               { \seq_item:Nn \l_tmpa_seq { 2 } }
+         }
+   }
+\cs_new_protected:Npn \__intexgral_set_limits_starred:
+   {
+      \seq_map_indexed_inline:Nn \l__intexgral_limits_seq
+         {
+            \seq_set_split:Nnf \l_tmpa_seq { , }
+               { \__intexgral_parse_limits:n { ##2 } }
+            \bool_if:NTF \l__intexgral_invert_limits_bool
+               {
+                  \tl_set:Ne \l__intexgral_lower_limit_tl
+                     {
+                        \seq_item:Nn \l_tmpa_seq { 2 }
+                        \tex_mathpunct:D,
+                        \seq_item:Nn \l_tmpa_seq { 1 }
+                     }
+               }
+               {
+                  \tl_set:Ne \l__intexgral_lower_limit_tl
+                     {
+                        \seq_item:Nn \l_tmpa_seq { 1 }
+                        \tex_mathpunct:D,
+                        \seq_item:Nn \l_tmpa_seq { 2 }
+                     }
+               }
+            \bool_if:NTF \l__intexgral_invert_limits_bool
+               { \seq_put_right:Ne \l__intexgral_upper_limits_seq }
+               { \seq_put_right:Ne \l__intexgral_lower_limits_seq }
+               {
+                  \str_case_e:nnF { \seq_item:Nn \l_tmpa_seq { 1 } }
+                     { { -\infty } { \tex_left:D \c__intexgral_right_bracket_tl } }
+                     { \tex_left:D \c__intexgral_left_bracket_tl }
+                  \tl_use:N \l__intexgral_lower_limit_tl
+                  \str_case_e:nnF { \seq_item:Nn \l_tmpa_seq { 2 } }
+                  { { +\infty } { \tex_right:D \c__intexgral_left_bracket_tl } }
+                     { \tex_right:D \c__intexgral_right_bracket_tl }
+               }
+         }
+   }
+\cs_new_protected:Npn \__intexgral_set_limits:nn #1#2
+   {
+      \bool_if:NTF \l__intexgral_invert_limits_bool
+         {
+            \tl_set:Ne \l__intexgral_lower_limit_tl { \exp_not:n { #2 } }
+            \tl_set:Ne \l__intexgral_upper_limit_tl { \exp_not:n { #1 } }
+         }
+         {
+            \tl_set:Ne \l__intexgral_lower_limit_tl { \exp_not:n { #1 } }
+            \tl_set:Ne \l__intexgral_upper_limit_tl { \exp_not:n { #2 } }
+         }
+   }
+\cs_new_protected:Nn \__intexgral_generate_integral_sequence:
+   {
+      \int_set:Nn \l_tmpa_int
+         {
+            \seq_if_empty:NTF \l__intexgral_lower_limits_seq
+               { \seq_count:N \l__intexgral_upper_limits_seq }
+               { \seq_count:N \l__intexgral_lower_limits_seq }
+         }
+      \int_step_inline:nn { \l_tmpa_int }
+         {
+            \__intexgral_set_limits:nn
+               { \seq_item:Nn \l__intexgral_lower_limits_seq { ##1 } }
+               { \seq_item:Nn \l__intexgral_upper_limits_seq { ##1 } }
+            \seq_put_right:Ne \l__intexgral_integral_symbol_seq
+               { \__intexgral_general_integral_symbol: }
+         }
+   }
+\cs_new_protected:Nn \__intexgral_parse_variables:
+   {
+      \bool_if:NF \l__intexgral_custom_variables_bool
+         {
+            \bool_if:NTF \l__intexgral_vectorial_differential_bool
+               {
+                  \seq_set_eq:NN
+                     \l__intexgral_variables_seq
+                     \l__intexgral_default_vectorial_variables_seq
+               }
+               {
+                  \seq_set_eq:NN
+                     \l__intexgral_variables_seq
+                     \l__intexgral_default_variables_seq
+               }
+         }
+      \seq_map_indexed_inline:Nn \l__intexgral_variables_seq
+         {
+            \seq_put_right:Ne \l__intexgral_differential_seq
+               {
+                  \exp_not:V \l__intexgral_differential_symbol_tl
+                  \clist_if_empty:NF \l__intexgral_differential_order_clist
+                     {
+                        \c_math_superscript_token
+                           {
+                              \clist_item:Nn
+                              \l__intexgral_differential_order_clist
+                              { ##1 }
+                        }
+                     }
+                  \bool_if:NT \l__intexgral_vectorial_differential_bool
+                     { \exp_not:V \l__intexgral_vectorial_differential_style_tl }
+                     { ##2 }
+               }
+         }
+   }
+\cs_new:Npn \__intexgral_retrieve_key_name:w #1=#2\q_stop { #1 }
+\cs_new_protected:Npn \__intexgral_extract_first_key_name:n #1
+   {
+      \seq_set_split:Nnn \l_tmpa_seq { : } { #1 }
+      \tl_set:Ne \l_tmpa_tl { \seq_item:Nn \l_tmpa_seq { 1 } }
+      \tl_if_in:NnTF \l_tmpa_tl { = }
+         {
+            \tl_set:Ne \l__intexgral_key_name_tl
+               {
+                  \exp_last_unbraced:NV
+                  \__intexgral_retrieve_key_name:w \l_tmpa_tl \q_stop
+               }
+         }
+         { \tl_set_eq:NN \l__intexgral_key_name_tl \l_tmpa_tl }
+   }
+\cs_new_protected:Npn \__intexgral_parse_integral_keys:n #1
+   {
+      \keys_if_exist:nVTF { integral } \l__intexgral_key_name_tl
+         { \keys_set:nn { integral } { #1 } }
+         {
+            \regex_split:nnN { : } { #1 } \l_tmpa_seq
+            \str_if_eq:eeTF
+               { \seq_item:Nn \l_tmpa_seq { 2 } }
+               { +j }
+               {
+                  \exp_args:NNne \seq_set_item:Nnn \l_tmpa_seq { 2 }
+                     {
+                        \seq_use:Nn
+                           \l__intexgral_default_variables_seq
+                           { , }
+                           +j
+                     }
+               }
+               {
+                  \int_compare:nNnT { \seq_count:N \l_tmpa_seq } < { 2 }
+                     {
+                        \seq_put_right:Ne
+                           \l_tmpa_seq
+                           { \seq_use:Nn \l__intexgral_default_variables_seq { , } }
+                     }
+               }
+         \int_compare:nNnT { \seq_count:N \l_tmpa_seq } < { 3 }
+            { \seq_put_right:Nn \l_tmpa_seq { d } }
+         \seq_set_split:Nne \l_tmpb_seq
+            { + }
+            { \seq_item:Nn \l_tmpa_seq { 2 } }
+         \keys_set:ne { integral }
+            {
+               limits    = { \seq_item:Nn \l_tmpa_seq { 1 } },
+               variables = { \seq_item:Nn \l_tmpb_seq { 1 } },
+               mode      =
+                  {
+                     \str_case:enF { \seq_item:Nn \l_tmpa_seq { 3 } }
+                        {
+                           { d       } { default }
+                           { n       } { nested  }
+                           { p       } { product }
+                           { default } { default }
+                           { nested  } { nested  }
+                           { product } { product }
+                        }
+                        { default }
+                  },
+               \bool_if:nT
+                  {
+                     \int_compare_p:nNn { \seq_count:N \l_tmpb_seq } > { 1 }
+                     &&
+                     \str_if_eq_p:en { \seq_item:Nn \l_tmpb_seq { 2 } } { j }
+                  }
+                  { jacobian }
+            }
+         }
+   }
+\cs_new_protected:Nn \__intexgral_integral_preconfiguration:
+   {
+      \bool_if:NTF \l__intexgral_separate_integral_bool
+         {
+            \seq_set_split:NnV
+               \l__intexgral_integrand_seq
+               { ; }
+               \l__intexgral_integrand_tl
+         }
+         {
+            \seq_put_right:NV
+               \l__intexgral_integrand_seq
+               \l__intexgral_integrand_tl
+         }
+      \seq_if_empty:NT \l__intexgral_integral_symbol_seq
+         {
+            \seq_put_right:Nn \l__intexgral_integral_symbol_seq
+            { \__intexgral_general_integral_symbol: }
+         }
+      \bool_if:NF \l__intexgral_deactivate_variables_bool
+         { \__intexgral_parse_variables: }
+      \tl_if_regex_match:VnTF \l__intexgral_integrand_tl { \c{differentials} }
+         { \bool_set_true:N \l__intexgral_manual_differential_bool }
+         { \bool_set_false:N \l__intexgral_manual_differential_bool }
+      \tl_if_regex_match:VnTF \l__intexgral_integrand_tl { \c{jacobian} }
+         { \bool_set_true:N \l__intexgral_manual_jacobian_bool }
+         { \bool_set_false:N \l__intexgral_manual_jacobian_bool }
+   }
+\cs_new_protected:Npn \__intexgral_print_default_integral:
+   {
+      \bool_if:NT \l__intexgral_manual_differential_bool
+         {
+            \cs_set_protected:Npn \differentials
+               {
+                  \seq_use:Nn \l__intexgral_differential_seq
+                     { \__intexgral_mkern:N \l__intexgral_differential_sep_muskip }
+               }
+         }
+      \bool_if:nT
+         { \l__intexgral_jacobian_bool && \l__intexgral_manual_jacobian_bool }
+         {
+            \cs_set_protected:Npn \jacobian
+               {
+                  \seq_use:Nn \l__intexgral_jacobian_seq
+                     { \__intexgral_mkern:N \l__intexgral_jacobian_sep_muskip }
+               }
+         }
+      \seq_use:Nn \l__intexgral_integral_symbol_seq
+         { \__intexgral_mkern:N \l__intexgral_symbol_inner_sep_muskip }
+      \__intexgral_mkern:N \l__intexgral_symbol_post_sep_muskip
+      \seq_use:Nn \l__intexgral_integrand_seq {  }
+      \bool_if:nT
+         { \l__intexgral_jacobian_bool && !\l__intexgral_manual_jacobian_bool }
+         {
+            \__intexgral_mkern:N \l__intexgral_jacobian_sep_muskip
+            \seq_use:Nn \l__intexgral_jacobian_seq {  }
+         }
+      \__intexgral_mkern:N \l__intexgral_variable_sep_muskip
+      \bool_if:NT \l__intexgral_vectorial_differential_bool
+         { \tex_unkern:D \cdot}
+      \bool_if:NF \l__intexgral_manual_differential_bool
+         {
+            \seq_use:Nn \l__intexgral_differential_seq
+               { \__intexgral_mkern:N \l__intexgral_differential_sep_muskip }
+         }
+   }
+\cs_new_protected:Npn \__intexgral_print_default_integral_inv:
+   {
+      \bool_if:NT \l__intexgral_manual_differential_bool
+         {
+            \cs_set_protected:Npn \differentials
+               {
+                  \seq_use:Nn \l__intexgral_differential_seq
+                     { \__intexgral_mkern:N \l__intexgral_differential_sep_muskip }
+               }
+         }
+      \bool_if:nT
+         { \l__intexgral_jacobian_bool && \l__intexgral_manual_jacobian_bool }
+         {
+            \cs_set_protected:Npn \jacobian
+               {
+                  \seq_use:Nn \l__intexgral_jacobian_seq
+                     { \__intexgral_mkern:N \l__intexgral_jacobian_sep_muskip }
+               }
+         }
+      \seq_use:Nn \l__intexgral_integral_symbol_seq
+         { \__intexgral_mkern:N \l__intexgral_symbol_inner_sep_muskip }
+      \__intexgral_mkern:N \l__intexgral_symbol_post_sep_muskip
+      \bool_if:NF \l__intexgral_manual_differential_bool
+         {
+            \seq_use:Nn \l__intexgral_differential_seq
+               { \__intexgral_mkern:N \l__intexgral_differential_sep_muskip }
+         }
+      \__intexgral_mkern:N \l__intexgral_variable_sep_muskip
+      \bool_if:NT \l__intexgral_vectorial_differential_bool
+         { \tex_unkern:D \cdot}
+      \seq_use:Nn \l__intexgral_integrand_seq {  }
+      \bool_if:nT { \l__intexgral_jacobian_bool && !\l__intexgral_manual_jacobian_bool }
+         {
+            \__intexgral_mkern:N \l__intexgral_jacobian_sep_muskip
+            \seq_use:Nn \l__intexgral_jacobian_seq {  }
+         }
+   }
+\cs_new_protected:Npn \__intexgral_print_nested_integral:
+   {
+      \bool_if:NT \l__intexgral_manual_differential_bool
+         {
+            \cs_set_protected:Npn \differentials
+               {
+                  \seq_use:Nn \l__intexgral_differential_seq
+                     { \__intexgral_mkern:N \l__intexgral_differential_sep_muskip }
+               }
+         }
+      \bool_if:nT
+         { \l__intexgral_jacobian_bool && \l__intexgral_manual_jacobian_bool }
+         {
+            \cs_set_protected:Npn \jacobian
+               {
+                  \seq_gpop_left:NNT \l__intexgral_jacobian_seq \l_tmpa_tl
+                     { \tl_use:N \l_tmpa_tl }
+               }
+         }
+      \int_step_inline:nn { \seq_count:N \l__intexgral_integral_symbol_seq }
+         {
+            \seq_item:Nn \l__intexgral_integral_symbol_seq { ##1 }
+            \__intexgral_mkern:N \l__intexgral_symbol_post_sep_muskip
+            \seq_item:Nn \l__intexgral_integrand_seq { ##1 }
+            \bool_if:nT
+               { \l__intexgral_jacobian_bool && !\l__intexgral_manual_jacobian_bool }
+               {
+                  \__intexgral_mkern:N \l__intexgral_jacobian_sep_muskip
+                  \seq_item:Nn \l__intexgral_jacobian_seq { ##1 }
+               }
+         }
+      \__intexgral_mkern:N \l__intexgral_variable_sep_muskip
+      \bool_if:NF \l__intexgral_manual_differential_bool
+         {
+            \seq_use:Nn \l__intexgral_differential_seq
+               { \__intexgral_mkern:N \l__intexgral_differential_sep_muskip }
+         }
+   }
+\cs_new_protected:Npn \__intexgral_print_nested_integral_inv:
+   {
+      \bool_if:nT
+         { \l__intexgral_jacobian_bool && \l__intexgral_manual_jacobian_bool }
+         {
+            \cs_set_protected:Npn \jacobian
+               {
+                  \seq_use:Nn \l__intexgral_jacobian_seq
+                     { \__intexgral_mkern:N \l__intexgral_jacobian_sep_muskip }
+               }
+         }
+      \int_step_inline:nn { \seq_count:N \l__intexgral_integral_symbol_seq }
+         {
+            \seq_item:Nn \l__intexgral_integral_symbol_seq { ##1 }
+            \__intexgral_mkern:N \l__intexgral_symbol_post_sep_muskip
+            \seq_item:Nn \l__intexgral_differential_seq { ##1 }
+         }
+      \__intexgral_mkern:N \l__intexgral_variable_sep_muskip
+      \seq_use:Nn \l__intexgral_integrand_seq {  }
+      \bool_if:nT { \l__intexgral_jacobian_bool && !\l__intexgral_manual_jacobian_bool }
+         {
+            \__intexgral_mkern:N \l__intexgral_jacobian_sep_muskip
+            \seq_use:Nn \l__intexgral_jacobian_seq {  }
+         }
+   }
+\cs_new_protected:Npn \__intexgral_print_product_integral:
+   {
+      \bool_if:NT \l__intexgral_manual_differential_bool
+         {
+            \cs_set_protected:Npn \differentials
+               {
+                  \seq_gpop_left:NNT \l__intexgral_differential_seq \l_tmpa_tl
+                     { \tl_use:N \l_tmpa_tl }
+               }
+         }
+      \bool_if:nT
+         { \l__intexgral_jacobian_bool && \l__intexgral_manual_jacobian_bool }
+         {
+            \cs_set_protected:Npn \jacobian
+               {
+                  \seq_gpop_left:NNT \l__intexgral_jacobian_seq \l_tmpa_tl
+                     { \tl_use:N \l_tmpa_tl }
+               }
+         }
+      \int_step_inline:nn { \seq_count:N \l__intexgral_integral_symbol_seq }
+         {
+            \seq_item:Nn \l__intexgral_integral_symbol_seq { ##1 }
+            \__intexgral_mkern:N \l__intexgral_symbol_post_sep_muskip
+            \seq_item:Nn \l__intexgral_integrand_seq { ##1 }
+            \bool_if:nT
+               { \l__intexgral_jacobian_bool && !\l__intexgral_manual_jacobian_bool }
+               {
+                  \__intexgral_mkern:N \l__intexgral_jacobian_sep_muskip
+                  \seq_item:Nn \l__intexgral_jacobian_seq { ##1 }
+               }
+            \__intexgral_mkern:N \l__intexgral_variable_sep_muskip
+            \bool_if:NF \l__intexgral_manual_differential_bool
+               { \seq_item:Nn \l__intexgral_differential_seq { ##1 } }
+         }
+   }
+\cs_new_protected:Npn \__intexgral_print_product_integral_inv:
+   {
+      \bool_if:NT \l__intexgral_manual_differential_bool
+         {
+            \cs_set_protected:Npn \differentials
+               {
+                  \seq_gpop_left:NNT \l__intexgral_differential_seq \l_tmpa_tl
+                     { \tl_use:N \l_tmpa_tl }
+               }
+         }
+      \bool_if:nT
+         { \l__intexgral_jacobian_bool && \l__intexgral_manual_jacobian_bool }
+         {
+            \cs_set_protected:Npn \jacobian
+               {
+                  \seq_gpop_left:NNT \l__intexgral_jacobian_seq \l_tmpa_tl
+                     { \tl_use:N \l_tmpa_tl }
+               }
+         }
+      \int_step_inline:nn { \seq_count:N \l__intexgral_integral_symbol_seq }
+         {
+            \seq_item:Nn \l__intexgral_integral_symbol_seq { ##1 }
+            \bool_if:NF \l__intexgral_manual_differential_bool
+               {
+                  \__intexgral_mkern:N \l__intexgral_symbol_post_sep_muskip
+                  \seq_item:Nn \l__intexgral_differential_seq { ##1 }
+               }
+            \__intexgral_mkern:N \l__intexgral_variable_sep_muskip
+            \seq_item:Nn \l__intexgral_integrand_seq { ##1 }
+            \bool_if:nT
+               { \l__intexgral_jacobian_bool && !\l__intexgral_manual_jacobian_bool }
+               {
+                  \__intexgral_mkern:N \l__intexgral_jacobian_sep_muskip
+                  \seq_item:Nn \l__intexgral_jacobian_seq { ##1 }
+               }
+         }
+   }
+\cs_new_protected:Nn \__intexgral_print_integral:
+   {
+      \int_gincr:N \g__intexgral_integral_number_int
+      \__intexgral_integral_preconfiguration:
+      \cs_set:Npn \variables
+         { \seq_use:Nn \l__intexgral_variables_seq { , } }
+      \bool_if:NTF \l__intexgral_invert_differential_bool
+         {
+            \str_case:VnF \l__intexgral_display_mode_str
+               {
+                  { default } { \__intexgral_print_default_integral_inv: }
+                  { nested  } { \__intexgral_print_nested_integral_inv:  }
+                  { product } { \__intexgral_print_product_integral_inv: }
+               }
+               { \__intexgral_print_default_integral_inv: }
+         }
+      {
+         \str_case:VnF \l__intexgral_display_mode_str
+            {
+               { default } { \__intexgral_print_default_integral: }
+               { nested  } { \__intexgral_print_nested_integral:  }
+               { product } { \__intexgral_print_product_integral: }
+            }
+            { \__intexgral_print_default_integral: }
+      }
+   }
+\keys_define:nn { integral }
+   {
+      mode .choice:,
+         mode / default .code:n =
+            {
+               \bool_set_false:N \l__intexgral_separate_integral_bool
+               \str_set:Nn \l__intexgral_display_mode_str { default }
+            },
+         mode / nested .code:n =
+            {
+               \bool_set_true:N \l__intexgral_separate_integral_bool
+               \str_set:Nn \l__intexgral_display_mode_str { nested }
+            },
+         mode / product .code:n =
+            {
+               \bool_set_true:N \l__intexgral_separate_integral_bool
+               \str_set:Nn \l__intexgral_display_mode_str { product }
+            },
+      mode .default:n = { default },
+
+      limits-mode .choice:,
+      limits-mode / limits .code:n =
+         { \tl_set_eq:NN \l__intexgral_limits_style_tl \tex_limits:D },
+      limits-mode / nolimits .code:n =
+         { \tl_set_eq:NN \l__intexgral_limits_style_tl \tex_nolimits:D },
+
+      limits .code:n =
+         {
+            \seq_set_split:Nnn \l__intexgral_limits_seq { ; } { #1 }
+            \__intexgral_set_limits_regular:
+            \__intexgral_generate_integral_sequence:
+         },
+
+      limits* .code:n =
+         {
+            \seq_set_split:Nnn \l__intexgral_limits_seq { ; } { #1 }
+            \__intexgral_set_limits_starred:
+            \__intexgral_generate_integral_sequence:
+         },
+
+      llimit .tl_set:N = \l__intexgral_lower_limit_tl,
+
+      ulimit .tl_set:N = \l__intexgral_upper_limit_tl,
+
+      symbol .code:n =
+         {
+            \cs_if_exist:NTF #1
+               { \tl_set_eq:NN \l__intexgral_integral_symbol_tl #1 }
+               {
+                  \msg_warning:nnn { intexgral } { unknown-symb } { #1 }
+                  \tl_set_eq:NN \l__intexgral_integral_symbol_tl \int
+               }
+         },
+
+      nint .code:n =
+         {
+            \int_compare:nNnT { #1 } < { 5 }
+               { \msg_warning:nn { intexgral } { use-glyph-instead } }
+            \tl_clear:N \l__intexgral_integral_symbol_tl
+            \int_step_inline:nn { #1 }
+               {
+                  \tl_put_right:Nn \l__intexgral_integral_symbol_tl
+                     { \int }
+                  \int_compare:nNnT { ##1 } < { #1 }
+                  {
+                     \tl_put_right:Nn \l__intexgral_integral_symbol_tl
+                        {
+                           \__intexgral_mathchoice:nnnn
+                              { \tex_mkern:D -12mu \scan_stop: }
+                              { \tex_mkern:D -8mu \scan_stop: }
+                              { \tex_mkern:D -4mu \scan_stop: }
+                              { \tex_mkern:D -2mu \scan_stop: }
+                        }
+                  }
+               }
+         },
+
+      domain .code:n =
+         {
+            \tl_set:Nn \l_tmpa_tl { #1 }
+            \seq_set_split:NnV \l__intexgral_domain_seq { * } \l_tmpa_tl
+            \seq_map_inline:Nn \l__intexgral_domain_seq
+               {
+                  \tl_if_empty:NF \l__intexgral_lower_limit_tl
+                     { \tl_put_right:Nn \l__intexgral_lower_limit_tl { \times } }
+                  \tl_set:Ne \l__intexgral_domain_char_tl
+                     { \exp_args:Ne \str_uppercase:n { \tl_head:n { ##1 } } }
+                  \tl_set:Ne \l__intexgral_domain_dimension_tl
+                     { \tl_tail:n { ##1 } }
+                  \tl_put_right:Ne \l__intexgral_lower_limit_tl
+                     {
+                        \exp_not:V \l__intexgral_domain_style_tl
+                           { \l__intexgral_domain_char_tl }
+                        \c_math_superscript_token { \l__intexgral_domain_dimension_tl }
+                     }
+               }
+         },
+
+      domain* .code:n =
+         {
+            \tl_set:Nn \l_tmpa_tl { #1 }
+            \seq_set_split:NnV \l__intexgral_domain_seq { * } \l_tmpa_tl
+            \seq_map_inline:Nn \l__intexgral_domain_seq
+               {
+                  \tl_if_empty:NF \l__intexgral_lower_limit_tl
+                     { \tl_put_right:Nn \l__intexgral_lower_limit_tl { \times } }
+                  \tl_set:Ne \l__intexgral_domain_char_tl
+                     { \exp_args:Ne \str_uppercase:n { \tl_head:n { ##1 } } }
+                  \tl_set:Ne \l__intexgral_domain_dimension_tl
+                     { \tl_tail:n { ##1 } }
+                  \tl_put_right:Ne \l__intexgral_lower_limit_tl
+                     {
+                        \exp_not:V \l__intexgral_domain_style_tl
+                           { \l__intexgral_domain_char_tl }
+                        \c_math_subscript_token { \l__intexgral_domain_dimension_tl }
+                     }
+               }
+         },
+
+      boundary .code:n =
+         { \tl_set:Nn \l__intexgral_lower_limit_tl { \partial #1 } },
+
+      variables .code:n =
+         {
+            \bool_set_true:N \l__intexgral_custom_variables_bool
+            \str_if_eq:nnTF { #1 } { none }
+               { \bool_set_true:N \l__intexgral_deactivate_variables_bool }
+               {
+                  \prop_get:NnNTF
+                  \g__intexgral_differential_group_keyword_prop { #1 } \l_tmpa_tl
+                     {
+                        \seq_set_split:NnV
+                        \l__intexgral_variables_seq
+                        { , }
+                        \l_tmpa_tl
+                        \seq_if_exist:cTF { g__intexgral_#1_jacobian_seq }
+                           {
+                              \seq_set_eq:Nc
+                                 \l__intexgral_jacobian_seq
+                                 { g__intexgral_#1_jacobian_seq }
+                           }
+                           { \msg_warning:nnn { intexgral } { no-jacobian } { #1 } }
+                     }
+                     { \seq_set_split:Nnn \l__intexgral_variables_seq { , } { #1 } }
+               }
+         },
+
+      jacobian .code:n =
+         { \bool_set_true:N \l__intexgral_jacobian_bool },
+      diff-vec .code:n =
+         { \bool_set_true:N \l__intexgral_vectorial_differential_bool },
+      diff-symb .tl_set:N = \l__intexgral_differential_symbol_tl,
+      diff-order .clist_set:N = \l__intexgral_differential_order_clist,
+   }
+
+\keys_define:nn { IntegralSetup }
+   {
+      diff-symb    .tl_set:N     = \l__intexgral_differential_symbol_tl,
+      defaultvar   .code:n =
+         {
+            \str_if_eq:nnTF { #1 } { none }
+               { \bool_set_true:N \l__intexgral_deactivate_variables_bool }
+               {
+                  \seq_set_split:Nne
+                     \l__intexgral_default_variables_seq
+                     { , }
+                     {
+                        \prop_if_in:NnTF \g__intexgral_differential_group_keyword_prop { #1 }
+                           { \prop_item:Nn \g__intexgral_differential_group_keyword_prop { #1 } }
+                           { #1 }
+                     }
+                  \seq_if_exist:cT { g__intexgral_#1_jacobian_seq }
+                     {
+                        \seq_set_eq:Nc
+                           \l__intexgral_jacobian_seq
+                           { g__intexgral_#1_jacobian_seq }
+                     }
+               }
+         },
+      defaultvar*   .code:n =
+         {
+            \str_if_eq:nnTF { #1 } { none }
+               { \bool_set_true:N \l__intexgral_deactivate_variables_bool }
+               {
+                  \seq_set_split:Nne
+                     \l__intexgral_default_vectorial_variables_seq
+                     { , }
+                     {
+                        \prop_if_in:NnTF \g__intexgral_differential_group_keyword_prop { #1 }
+                           { \prop_item:Nn \g__intexgral_differential_group_keyword_prop { #1 } }
+                           { #1 }
+                     }
+                  \seq_if_exist:cT { g__intexgral_#1_jacobian_seq }
+                     {
+                        \seq_set_eq:Nc
+                           \l__intexgral_jacobian_seq
+                           { g__intexgral_#1_jacobian_seq }
+                     }
+               }
+         },
+      postsymbsep  .muskip_set:N = \l__intexgral_symbol_post_sep_muskip,
+      varsep       .muskip_set:N = \l__intexgral_variable_sep_muskip,
+      diffsep      .muskip_set:N = \l__intexgral_differential_sep_muskip,
+      jacobiansep  .muskip_set:N = \l__intexgral_jacobian_sep_muskip,
+      innersymbsep .muskip_set:N = \l__intexgral_symbol_inner_sep_muskip,
+      vectorstyle  .tl_set:N     = \l__intexgral_vectorial_differential_style_tl,
+      domainstyle  .tl_set:N     = \l__intexgral_domain_style_tl,
+      novar        .code:n =
+         {
+            \msg_warning:nn { intexgral } { novar-deprecated }
+            \bool_set_true:N \l__intexgral_deactivate_variables_bool,
+         },
+      delim .choice:,
+         delim / brackets .code:n =
+            {
+               \tl_set_eq:NN \l__intexgral_primitive_left_delim_tl \c__intexgral_left_bracket_tl
+               \tl_set_eq:NN \l__intexgral_primitive_right_delim_tl \c__intexgral_right_bracket_tl
+            },
+         delim / bar .code:n =
+            {
+               \tl_set_eq:NN \l__intexgral_primitive_left_delim_tl .
+               \tl_set_eq:NN \l__intexgral_primitive_right_delim_tl \vert
+            },
+   }
+
+\keys_define:nn { primitive }
+   {
+      limits .code:n =
+         {
+            \seq_set_split:Nnf \l_tmpa_seq { , } { \__intexgral_parse_limits:n { #1 } }
+            \tl_set:Ne \l__intexgral_lower_limit_tl
+               { \seq_item:Nn \l_tmpa_seq { 1 } }
+            \tl_set:Ne \l__intexgral_upper_limit_tl
+               { \seq_item:Nn \l_tmpa_seq { 2 } }
+         },
+      auto .code:n =
+         {
+            \tl_set_eq:NN \l__intexgral_primitive_left_delim_size_tl \left
+            \tl_set_eq:NN \l__intexgral_primitive_right_delim_size_tl \right
+         },
+      big .code:n =
+         {
+            \tl_set_eq:NN \l__intexgral_primitive_left_delim_size_tl \bigl
+            \tl_set_eq:NN \l__intexgral_primitive_right_delim_size_tl \bigr
+         },
+      Big .code:n =
+         {
+            \tl_set_eq:NN \l__intexgral_primitive_left_delim_size_tl \Bigl
+            \tl_set_eq:NN \l__intexgral_primitive_right_delim_size_tl \Bigr
+         },
+      bigg .code:n =
+         {
+            \tl_set_eq:NN \l__intexgral_primitive_left_delim_size_tl \biggl
+            \tl_set_eq:NN \l__intexgral_primitive_right_delim_size_tl \biggr
+         },
+      Bigg .code:n =
+         {
+            \tl_set_eq:NN \l__intexgral_primitive_left_delim_size_tl \Biggl
+            \tl_set_eq:NN \l__intexgral_primitive_right_delim_size_tl \Biggr
+         },
+      delim .choice:,
+         delim / brackets .code:n =
+            {
+               \tl_set_eq:NN \l__intexgral_primitive_left_delim_tl \c__intexgral_left_bracket_tl
+               \tl_set_eq:NN \l__intexgral_primitive_right_delim_tl \c__intexgral_right_bracket_tl
+            },
+         delim / bar .code:n =
+            {
+               \tl_set_eq:NN \l__intexgral_primitive_left_delim_tl .
+               \tl_set_eq:NN \l__intexgral_primitive_right_delim_tl \vert
+            },
+   }
+\cs_new_protected:Npn \__intexgral_new_limits_group:nn #1#2
+   {
+      \prop_gput:Nne \g__intexgral_limits_keyword_prop { #1 }
+         {
+            \bool_if:NTF \l__intexgral_invert_limits_bool
+               { \__intexgral_invert_limits:w #2\q_stop }
+               { #2 }
+         }
+   }
+\NewDocumentCommand\NewLimitsKeyword{ m m }
+   {
+      \prop_if_in:NnTF \g__intexgral_limits_keyword_prop { #1 }
+         { \msg_error:nnn { intexgral } { lim-group-alr-def } { #1 } }
+         { \__intexgral_new_limits_group:nn { #1 } { #2 } }
+   }
+\NewDocumentCommand\RenewLimitsKeyword{ m m }
+   {
+      \prop_pop:NnNTF \g__intexgral_limits_keyword_prop { #1 } \l_tmpa_tl
+         { \__intexgral_new_limits_group:nn { #1 } { #2 } }
+         { \msg_error:nnn { intexgral } { lim-group-not-def } { #1 } }
+   }
+\NewDocumentCommand\ProvideLimitsKeyword{ m m }
+   {
+      \prop_if_in:NnF \g__intexgral_limits_keyword_prop { #1 }
+         { \__intexgral_new_limits_group:nn { #1 } { #2 } }
+   }
+\NewDocumentCommand\DeclareLimitsKeyword{ m m }
+   {
+      \prop_remove:Nn \g__intexgral_limits_keyword_prop { #1 }
+      \__intexgral_new_limits_group:nn { #1 } { #2 }
+   }
+\cs_new_protected:Npn \__intexgral_new_variables_group:nnn #1#2#3
+   {
+      \prop_gput:Nnn \g__intexgral_differential_group_keyword_prop
+         { #1 } { #2 }
+      \tl_if_blank:nF { #3 }
+         {
+            \seq_if_exist:cF { g__intexgral_#1_jacobian_seq }
+               { \seq_new:c { g__intexgral_#1_jacobian_seq } }
+            \seq_gset_split:cnn { g__intexgral_#1_jacobian_seq } { , } { #3 }
+         }
+   }
+\NewDocumentCommand\NewVariableKeyword{ m m o }
+   {
+      \prop_if_in:NnTF \g__intexgral_differential_group_keyword_prop { #1 }
+         { \msg_error:nnn { intexgral } { diff-group-alr-def } { #1 } }
+         { \__intexgral_new_variables_group:nnn { #1 } { #2 } { #3 } }
+   }
+\NewDocumentCommand\RenewVariableKeyword{ m m o }
+   {
+      \prop_pop:NnNTF \g__intexgral_differential_group_keyword_prop { #1 }
+         \l_tmpa_tl
+         {
+            \seq_gclear:c { g__intexgral_#1_jacobian_seq }
+            \__intexgral_new_variables_group:nnn { #1 } { #2 } { #3 }
+         }
+         { \msg_error:nnn { intexgral } { diff-group-not-def } { #1 } }
+   }
+\NewDocumentCommand\ProvideVariableKeyword{ m m o }
+   {
+      \prop_if_in:NnF \g__intexgral_differential_group_keyword_prop { #1 }
+         { \__intexgral_new_variables_group:nnn { #1 } { #2 } { #3 } }
+   }
+\NewDocumentCommand\DeclareVariableKeyword{ m m o }
+   {
+      \prop_remove:Nn \g__intexgral_differential_group_keyword_prop { #1 }
+      \seq_gclear:c { g__intexgral_#1_jacobian_seq }
+      \__intexgral_new_variables_group:nnn { #1 } { #2 } { #3 }
+   }
+\NewDocumentCommand\NewSymbolKeyword{ m m }
+   {
+      \prop_if_in:NnT \g__intexgral_limits_keyword_prop { #1 }
+      { \msg_warning:nnn { intexgral } { key-exists-for-lim } { #1 } }
+      \keys_if_exist:nnTF { integral } { #1 }
+      { \msg_error:nnn { intexgral } { symb-key-alr-def } { #1 } }
+      {
+         \keys_define:nn { integral }
+            {
+               #1 .meta:n =
+               {
+                  symbol=#2,
+                  llimit=##1
+               },
+            }
+      }
+   }
+\NewDocumentCommand\RenewSymbolKeyword{ m m }
+   {
+      \prop_if_in:NnT \g__intexgral_limits_keyword_prop { #1 }
+         { \msg_warning:nnn { intexgral } { key-exists-for-lim } { #1 } }
+      \keys_if_exist:nnTF { integral } { #1 }
+         {
+            \keys_define:nn { integral }
+               {
+                  #1 .undefine:,
+                  #1 .meta:n =
+                  {
+                     symbol=#2,
+                     llimit=##1
+                  }
+               }
+         }
+         { \msg_error:nnn { intexgral } { symb-key-not-def } }
+   }
+\NewDocumentCommand\ProvideSymbolKeyword{ m m }
+   {
+      \prop_if_in:NnT \g__intexgral_limits_keyword_prop { #1 }
+         { \msg_warning:nnn { intexgral } { key-exists-for-lim } { #1 } }
+      \keys_if_exist:nnF { integral } { #1 }
+         {
+            \keys_define:nn { integral }
+               {
+                  #1 .meta:n =
+                     {
+                        symbol=#2,
+                        llimit=##1
+                     },
+               }
+         }
+   }
+\NewDocumentCommand\DeclareSymbolKeyword{ m m }
+   {
+      \keys_define:nn { integral }
+         {
+            #1 .undefine:,
+            #1 .meta:n =
+               {
+                  symbol=#2,
+                  llimit=##1
+               },
+         }
+   }
+\NewDocumentCommand\IntegralSetup{ m }
+   { \keys_set:nn { IntegralSetup } { #1 } }
+\NewDocumentCommand\intexgralsetup{ m }
+   { \keys_set:nn { intexgral } { #1 } }
+\@onlypreamble\intexgralsetup
+\NewDocumentCommand\invertdiff{ }
+   { \bool_set_inverse:N \l__intexgral_invert_differential_bool }
+\cs_new_protected:Npn \differentials
+   { \msg_error:nn { intexgral } { differentials-outside } }
+\cs_new_protected:Npn \jacobian
+   { \msg_error:nn { intexgral } { jacobian-outside } }
+\cs_new_protected:Npn \variables
+   { \msg_error:nn { intexgral } { variables-outside } }
+\cs_new_protected:Nn \__intexgral_print_primitive:
+   {
+      \bool_lazy_and:nnT
+         { \tl_if_empty_p:N \l__intexgral_primitive_left_delim_size_tl }
+         { \tl_if_eq_p:NN \l__intexgral_primitive_left_delim_tl . }
+         { \use_none:nn }
+      \l__intexgral_primitive_left_delim_size_tl
+      \l__intexgral_primitive_left_delim_tl
+      \l__intexgral_primitive_tl
+      \l__intexgral_primitive_right_delim_size_tl
+      \l__intexgral_primitive_right_delim_tl
+      \c_math_subscript_token { \l__intexgral_lower_limit_tl }
+      \c_math_superscript_token { \l__intexgral_upper_limit_tl }
+   }
+\NewDocumentCommand\antideriv{ O{} m }
+   {
+      \group_begin:
+      \keys_set:nn { primitive } { #1 }
+      \tl_set:Nn \l__intexgral_primitive_tl { #2 }
+      \__intexgral_print_primitive:
+      \group_end:
+   }
+\NewDocumentCommand\integral{ O{} m }
+   {
+      \group_begin:
+      \tl_if_empty:nF { #1 }
+         {
+            \__intexgral_extract_first_key_name:n { #1 }
+            \__intexgral_parse_integral_keys:n { #1 }
+         }
+      \tl_set:Nn \l__intexgral_integrand_tl { #2 }
+      \__intexgral_print_integral:
+      \group_end:
+   }
+\NewSymbolKeyword{single}     {\int}
+\NewSymbolKeyword{double}     {\iint}
+\NewSymbolKeyword{triple}     {\iiint}
+\NewSymbolKeyword{quadruple}  {\iiiint}
+\NewSymbolKeyword{contour}    {\oint}
+\NewSymbolKeyword{surface}    {\oiint}
+\NewSymbolKeyword{volume}     {\oiiint}
+\NewLimitsKeyword{ab}        {a, b}
+\NewLimitsKeyword{real}      {-\infty, +\infty}
+\NewLimitsKeyword{positive}  {0, +\infty}
+\NewLimitsKeyword{negative}  {-\infty, 0}
+\NewLimitsKeyword{unit}      {0, 1}
+\NewLimitsKeyword{circle}    {0, 2\pi}
+\NewLimitsKeyword{scircle}   {0, \pi}
+\NewLimitsKeyword{qcircle}   {0, \pi/2}
+\NewLimitsKeyword{height}    {0, H}
+\NewLimitsKeyword{radius}    {0, R}
+\NewLimitsKeyword{length}    {0, L}
+\NewLimitsKeyword{time}      {0, T}
+\NewVariableKeyword{cartesian}    {x, y, z}
+\NewVariableKeyword{planar}       {x, y}
+\NewVariableKeyword{polar}        {r, \theta}        [r]
+\NewVariableKeyword{cylindrical}  {r, \theta, z}     [r]
+\NewVariableKeyword{cylindrical*} {\rho, \theta, z}   [\rho]
+\NewVariableKeyword{spherical}    {r, \theta, \phi}  [r^2, \sin\theta]
+\IntegralSetup{
+   diff-symb    = \l__intexgral_default_differential_symbol_tl,
+   defaultvar   = {x},
+   defaultvar*  = {r},
+   varsep       = \thinmuskip,
+   diffsep      = \thinmuskip,
+   innersymbsep = {-5mu},
+   postsymbsep  = {-1mu},
+   jacobiansep  = {0mu},
+   vectorstyle  = \vec,
+   domainstyle  = \mathbb,
+   delim        = brackets,
+}
+\endinput
+%%
+%% End of file `intexgral.sty'.
