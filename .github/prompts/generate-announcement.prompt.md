@@ -24,7 +24,7 @@ Changes
 1. **Variables**: Fill in `<version>` and `<date>` (format: YYYY-MM-DD or readable date) extracted from the latest entry in `CHANGELOG.md`.
 2. **Changelog Formatting**:
   - Extract the bullet points from the latest version.
-  - Strip all Markdown syntax: no `#` titles, no Markdown links `[text](url)` (keep raw text/URLs or remove link syntax).
+  - Strip all Markdown syntax: no `#` titles, no Markdown links `[text](url)` (keep raw text/URLs or remove link syntax). Keep the structural hierarchy between the different sections present (added, fixed...)
   - Keep plain text bullet points (e.g. using `-` or `*`).
 
 ## Output
